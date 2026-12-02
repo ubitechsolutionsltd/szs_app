@@ -7,6 +7,50 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:1067128048333:android:98848922dadbb717637784",
+        "android_client_info": {
+          "package_name": "com.ruhundwa.simulizisauti"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1067128048333-inl0ues3ia74h1elg3qtuhr9jgctebh3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ruhundwa.simulizisauti",
+            "certificate_hash": "edb01f56afd2b3a81ae60cc1233184b2250cf214"
+          }
+        },
+        {
+          "client_id": "1067128048333-la4fffsf1tc24cvernt7p3f18d2tqk9s.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA0GgNKOsX5PZxTaakcKsO3J-uSr2r0dkQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1067128048333-la4fffsf1tc24cvernt7p3f18d2tqk9s.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1067128048333-53t0f3kto2lubpmlut7mv4jbb356prcn.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.simulizi.ruhundwa"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:1067128048333:android:1e8cbe2273a5c5f3637784",
         "android_client_info": {
           "package_name": "com.simulizi.ruhundwa"
