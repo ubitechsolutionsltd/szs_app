@@ -341,6 +341,16 @@ class FirebaseAuthManager extends AuthManager
         SnackBar(content: Text(errorMsg)),
       );
       return null;
+    } catch (e) {
+      // Covers failures from the provider SDK itself (e.g. Google/Apple sign-in), which arrive
+      // before Firebase is ever involved and so are never a FirebaseAuthException. Without this,
+      // $authProvider sign-in fails silently with no feedback to the user.
+      if (!context.mounted) return null;
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
+      return null;
     }
   }
 }
