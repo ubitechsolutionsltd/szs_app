@@ -73,19 +73,26 @@ class AppStateNotifier extends ChangeNotifier {
   }
 }
 
+// The onboarding carousel is a one-time introduction, not a login screen: once
+// a user has seen it (FFAppState().isIntro, persisted to secure storage),
+// later cold starts and auth redirects should skip straight past it.
+Widget _landingPage(AppStateNotifier appStateNotifier) {
+  if (appStateNotifier.loggedIn) return NavBarPage();
+  if (FFAppState().isIntro) return LoginPageWidget();
+  return OnboardingPageWidget();
+}
+
 GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
       initialLocation: '/',
       debugLogDiagnostics: true,
       refreshListenable: appStateNotifier,
       navigatorKey: appNavigatorKey,
-      errorBuilder: (context, state) =>
-          appStateNotifier.loggedIn ? NavBarPage() : OnboardingPageWidget(),
+      errorBuilder: (context, state) => _landingPage(appStateNotifier),
       routes: [
         FFRoute(
           name: '_initialize',
           path: '/',
-          builder: (context, _) =>
-              appStateNotifier.loggedIn ? NavBarPage() : OnboardingPageWidget(),
+          builder: (context, _) => _landingPage(appStateNotifier),
         ),
         FFRoute(
           name: HomePageWidget.routeName,
@@ -505,7 +512,7 @@ class FFRoute {
 
           if (requireAuth && !appStateNotifier.loggedIn) {
             appStateNotifier.setRedirectLocationIfUnset(state.uri.toString());
-            return '/onboardingPage';
+            return FFAppState().isIntro ? '/loginPage' : '/onboardingPage';
           }
           return null;
         },

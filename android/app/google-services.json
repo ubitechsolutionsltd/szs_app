@@ -14,11 +14,27 @@
       },
       "oauth_client": [
         {
+          "client_id": "1067128048333-i5mc0uc4d6j2hb5m17g9nnekippjcc42.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ruhundwa.simulizisauti",
+            "certificate_hash": "d88ad7b38e27cc79868d2b87ffcd7d5749ad3678"
+          }
+        },
+        {
           "client_id": "1067128048333-inl0ues3ia74h1elg3qtuhr9jgctebh3.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.ruhundwa.simulizisauti",
             "certificate_hash": "edb01f56afd2b3a81ae60cc1233184b2250cf214"
+          }
+        },
+        {
+          "client_id": "1067128048333-u0e69jl104o63ejq8aek3fe2iua1rj1h.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.ruhundwa.simulizisauti",
+            "certificate_hash": "73387dbc0f8266208199759e4691880d2b545c30"
           }
         },
         {
