@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import '/backend/api_requests/api_calls.dart';
 import '/components/custom_center_app_bar_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -7,6 +10,7 @@ import '/index.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'edit_profile_page_model.dart';
 export 'edit_profile_page_model.dart';
@@ -44,6 +48,22 @@ class _EditProfilePageWidgetState extends State<EditProfilePageWidget> {
 
     _model.textController3 ??= TextEditingController(text: FFAppState().email);
     _model.textFieldFocusNode3 ??= FocusNode();
+
+    _model.textController4 ??= TextEditingController(text: FFAppState().phonenumber);
+    _model.textFieldFocusNode4 ??= FocusNode();
+
+    // Preview the already-saved local photo, if any (never a remote URL: that's a
+    // provider avatar, not something this screen re-uploads or re-saves).
+    final existingPhoto = FFAppState().userphoto;
+    if (existingPhoto.isNotEmpty && !existingPhoto.startsWith('http')) {
+      final file = File(existingPhoto);
+      if (file.existsSync()) {
+        _model.uploadedLocalFile_pickedImgPr = FFUploadedFile(
+          bytes: file.readAsBytesSync(),
+          originalFilename: existingPhoto.split('/').last,
+        );
+      }
+    }
   }
 
   @override
@@ -584,6 +604,100 @@ class _EditProfilePageWidgetState extends State<EditProfilePageWidget> {
                                   .asValidator(context),
                             ),
                           ),
+                          Padding(
+                            padding: EdgeInsetsDirectional.fromSTEB(
+                                20.0, 0.0, 20.0, 0.0),
+                            child: TextFormField(
+                              controller: _model.textController4,
+                              focusNode: _model.textFieldFocusNode4,
+                              autofocus: false,
+                              keyboardType: TextInputType.phone,
+                              textInputAction: TextInputAction.done,
+                              obscureText: false,
+                              decoration: InputDecoration(
+                                labelText: FFLocalizations.of(context).getText(
+                                  'phone_number_label' /* Phone number */,
+                                ),
+                                labelStyle: FlutterFlowTheme.of(context)
+                                    .labelMedium
+                                    .override(
+                                      fontFamily: 'SF Pro Display',
+                                      color:
+                                          FlutterFlowTheme.of(context).tertiary,
+                                      fontSize: 17.0,
+                                      letterSpacing: 0.0,
+                                      lineHeight: 1.2,
+                                    ),
+                                hintText: FFLocalizations.of(context).getText(
+                                  'phone_number_hint' /* Phone number */,
+                                ),
+                                hintStyle: FlutterFlowTheme.of(context)
+                                    .labelMedium
+                                    .override(
+                                      fontFamily: 'SF Pro Display',
+                                      color: FlutterFlowTheme.of(context).gray,
+                                      fontSize: 17.0,
+                                      letterSpacing: 0.0,
+                                      lineHeight: 1.5,
+                                    ),
+                                errorStyle: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .override(
+                                      fontFamily: 'SF Pro Display',
+                                      color: FlutterFlowTheme.of(context).error,
+                                      fontSize: 15.0,
+                                      letterSpacing: 0.0,
+                                      lineHeight: 1.2,
+                                    ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color: FlutterFlowTheme.of(context).borderColor,
+                                    width: 1.0,
+                                  ),
+                                  borderRadius: BorderRadius.circular(14.0),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color: FlutterFlowTheme.of(context).primary,
+                                    width: 1.5,
+                                  ),
+                                  borderRadius: BorderRadius.circular(14.0),
+                                ),
+                                errorBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color: FlutterFlowTheme.of(context).error,
+                                    width: 1.0,
+                                  ),
+                                  borderRadius: BorderRadius.circular(14.0),
+                                ),
+                                focusedErrorBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color: FlutterFlowTheme.of(context).error,
+                                    width: 1.0,
+                                  ),
+                                  borderRadius: BorderRadius.circular(14.0),
+                                ),
+                                filled: true,
+                                fillColor: FlutterFlowTheme.of(context).secondary,
+                                contentPadding: EdgeInsetsDirectional.fromSTEB(
+                                    16.0, 16.0, 16.0, 16.0),
+                                hoverColor: Colors.transparent,
+                              ),
+                              style: FlutterFlowTheme.of(context)
+                                  .bodyMedium
+                                  .override(
+                                    fontFamily: 'SF Pro Display',
+                                    color:
+                                        FlutterFlowTheme.of(context).tertiary,
+                                    fontSize: 17.0,
+                                    letterSpacing: 0.0,
+                                    lineHeight: 1.5,
+                                  ),
+                              cursorColor: FlutterFlowTheme.of(context).primary,
+                              validator: _model.textController4Validator
+                                  .asValidator(context),
+                            ),
+                          ),
                         ]
                             .divide(SizedBox(height: 16.0))
                             .addToStart(SizedBox(height: 34.0))
@@ -603,14 +717,40 @@ class _EditProfilePageWidgetState extends State<EditProfilePageWidget> {
                     }
                     final first = _model.textController1.text.trim();
                     final last = _model.textController2.text.trim();
+                    final fullName = [first, last].where((p) => p.isNotEmpty).join(' ');
+                    final phone = _model.textController4.text.trim();
+
+                    // Never leaves the device: a picked photo is written to app-local
+                    // storage and only its local path is kept, never uploaded.
+                    final pickedBytes = _model.uploadedLocalFile_pickedImgPr.bytes;
+                    if (pickedBytes != null && pickedBytes.isNotEmpty) {
+                      final dir = await getApplicationDocumentsDirectory();
+                      final file = File(
+                          '${dir.path}/profile_photo_${DateTime.now().millisecondsSinceEpoch}.jpg');
+                      await file.writeAsBytes(pickedBytes);
+                      FFAppState().userphoto = file.path;
+                    }
+
                     FFAppState().updateUserInfoStruct(
                       (e) => e
                         ..fName = first
                         ..lName = last
                         ..email = FFAppState().email,
                     );
-                    FFAppState().fullname = [first, last].where((p) => p.isNotEmpty).join(' ');
+                    FFAppState().fullname = fullName;
+                    FFAppState().phonenumber = phone;
                     FFAppState().update(() {});
+
+                    safeSetState(() => _model.isSaving = true);
+                    try {
+                      await UpdateProfileCall().call(
+                        userId: FFAppState().userid,
+                        fullName: fullName,
+                        mobileNumber: phone,
+                      );
+                    } finally {
+                      _model.isSaving = false;
+                    }
 
                     context.goNamed(SettingPageWidget.routeName);
                   },

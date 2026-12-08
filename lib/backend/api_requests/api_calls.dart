@@ -1011,6 +1011,43 @@ class MeCall {
   }
 }
 
+/// Updates the signed-in user's profile fields on the server (needs the stored token).
+/// Only non-empty fields are sent, matching the server's "update what's provided" behavior.
+class UpdateProfileCall {
+  Future<ApiCallResponse> call({
+    String? userId = '',
+    String? fullName = '',
+    String? mobileNumber = '',
+  }) async {
+    final baseUrl = GeneralGroup.getBaseUrl();
+
+    final ffApiRequestBody = '''
+{
+  "user_id": ${userId == null ? 'null' : '"${escapeStringForJson(userId)}"'},
+  "full_name": ${fullName == null ? 'null' : '"${escapeStringForJson(fullName)}"'},
+  "mobile_number": ${mobileNumber == null ? 'null' : '"${escapeStringForJson(mobileNumber)}"'}
+}''';
+    return ApiManager.instance.makeApiCall(
+      callName: 'UpdateProfile',
+      apiUrl: '${baseUrl}/update_profile',
+      callType: ApiCallType.POST,
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      params: {},
+      body: ffApiRequestBody,
+      bodyType: BodyType.JSON,
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+}
+
 /// Revokes the current login token on the server.
 class LogoutCall {
   Future<ApiCallResponse> call() async {

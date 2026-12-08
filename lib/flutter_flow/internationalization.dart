@@ -280,6 +280,8 @@ final kTranslationsMap = <String, Map<String, String>>{
   'r0h1adas': {'sw': 'Nywila yako imebadilishwa. Itumie kuingia kwenye app.', 'en': 'Your password has been changed. Use it to log in to the app.'},
   'r6xo1k3j': {'sw': 'Barua pepe', 'en': 'Email'},
   'r8h8mx18': {'sw': 'Barua pepe', 'en': 'Email'},
+  'phone_number_label': {'sw': 'Namba ya simu', 'en': 'Phone number'},
+  'phone_number_hint': {'sw': 'Namba ya simu', 'en': 'Phone number'},
   'retxuu9v': {'sw': 'Ahirisha', 'en': 'Later'},
   'ror2owk3': {'sw': 'Hakuna ulizohifadhi', 'en': 'Nothing saved yet'},
   'rq4szjuu': {'sw': 'Nywila', 'en': 'Password'},

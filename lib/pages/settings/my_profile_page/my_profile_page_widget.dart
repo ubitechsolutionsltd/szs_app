@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/index.dart';
 import '/custom_code/ui/app_palette.dart';
@@ -87,14 +89,23 @@ class _MyProfilePageWidgetState extends State<MyProfilePageWidget> {
     );
     if (state.userphoto.isNotEmpty) {
       final fallbackAvatar = avatar;
+      final isLocalFile = !state.userphoto.startsWith('http');
       avatar = ClipOval(
-        child: CachedNetworkImage(
-          imageUrl: state.userphoto,
-          width: 96.0,
-          height: 96.0,
-          fit: BoxFit.cover,
-          errorWidget: (_, __, ___) => fallbackAvatar,
-        ),
+        child: isLocalFile
+            ? Image.file(
+                File(state.userphoto),
+                width: 96.0,
+                height: 96.0,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => fallbackAvatar,
+              )
+            : CachedNetworkImage(
+                imageUrl: state.userphoto,
+                width: 96.0,
+                height: 96.0,
+                fit: BoxFit.cover,
+                errorWidget: (_, __, ___) => fallbackAvatar,
+              ),
       );
     }
 
