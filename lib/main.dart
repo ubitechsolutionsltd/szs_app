@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 
@@ -6,6 +8,7 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 import 'auth/firebase_auth/firebase_user_provider.dart';
 import 'auth/firebase_auth/auth_util.dart';
 
+import 'backend/api_requests/api_calls.dart';
 import 'backend/firebase/firebase_config.dart';
 import '/custom_code/actions/index.dart' as actions;
 import '/custom_code/ui/app_components.dart';
@@ -56,7 +59,7 @@ class MyApp extends StatefulWidget {
       context.findAncestorStateOfType<_MyAppState>()!;
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   // Swahili is the app's default; the language the user picked in Settings wins once stored.
   Locale? _locale = FFLocalizations.getStoredLocale() ?? const Locale('sw');
 
@@ -64,6 +67,23 @@ class _MyAppState extends State<MyApp> {
 
   late AppStateNotifier _appStateNotifier;
   late GoRouter _router;
+  Timer? _walletRefreshTimer;
+
+  /// Keeps the coin balance current without needing a logout/login: refreshed
+  /// periodically and whenever the app comes back to the foreground.
+  Future<void> _refreshWalletCoins() async {
+    if (!_appStateNotifier.loggedIn) return;
+    try {
+      final response = await GeneralGroup.meCall.call();
+      final coin = GeneralGroup.loginCall.walletcoin(response.jsonBody);
+      if (coin != null && coin != FFAppState().walletcoin) {
+        FFAppState().walletcoin = coin;
+        FFAppState().update(() {});
+      }
+    } catch (_) {
+      // Best-effort background refresh: a failed attempt just waits for the next tick.
+    }
+  }
   String getRoute([RouteMatch? routeMatch]) {
     final RouteMatch lastMatch =
         routeMatch ?? _router.routerDelegate.currentConfiguration.last;
@@ -83,6 +103,8 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
 
+    WidgetsBinding.instance.addObserver(this);
+
     ThemeModeStore.notifier.addListener(() {
       if (mounted && ThemeModeStore.notifier.value != _themeMode) {
         safeSetState(() => _themeMode = ThemeModeStore.notifier.value);
@@ -99,6 +121,25 @@ class _MyAppState extends State<MyApp> {
       Duration(milliseconds: 1000),
       () => _appStateNotifier.stopShowingSplashImage(),
     );
+
+    _walletRefreshTimer = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => _refreshWalletCoins(),
+    );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshWalletCoins();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _walletRefreshTimer?.cancel();
+    super.dispose();
   }
 
   void setLocale(String language) {
