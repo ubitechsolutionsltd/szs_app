@@ -269,6 +269,7 @@ final kTranslationsMap = <String, Map<String, String>>{
   'oixojyl4': {'sw': 'Tafuta', 'en': 'Search'},
   'om7jkz3e': {'sw': 'Ninawezaje kupata simulizi mpya?', 'en': 'How do I find new stories?'},
   'omyauk4s': {'sw': 'Google', 'en': 'Google'},
+  'apple_signin_label': {'sw': 'Apple', 'en': 'Apple'},
   'ongo8hnn': {'sw': 'Huna akaunti?', 'en': 'Don’t have an account?'},
   'osdnm01b': {'sw': 'Tafadhali ingiza barua pepe sahihi.', 'en': 'Please enter a valid email.'},
   'oyknbu1f': {'sw': 'Jina la kwanza', 'en': 'First name'},

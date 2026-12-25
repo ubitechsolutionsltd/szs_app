@@ -10,6 +10,9 @@ class SocialAuthComponentModel
   // Stores action output result for [Backend Call - API (Login)] action in btnGmailAuth widget.
   ApiCallResponse? googleAuthResp;
 
+  // Stores action output result for [Backend Call - API (Login)] action in btnAppleAuth widget.
+  ApiCallResponse? appleAuthResp;
+
   @override
   void initState(BuildContext context) {}
 
