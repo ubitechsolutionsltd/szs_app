@@ -1,3 +1,4 @@
+import '/custom_code/ui/motion.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:flutter/material.dart';
 import '/custom_code/ui/app_components.dart';
@@ -73,13 +74,13 @@ class _AboutUsPageWidgetState extends State<AboutUsPageWidget> {
               padding: const EdgeInsets.fromLTRB(AppTokens.screenPadding + 4, 28, AppTokens.screenPadding + 4, 150),
               children: [
                 Center(
-                  child: DecoratedBox(
+                  child: SoundRings(color: accent, reach: 44, radius: 28, child: DecoratedBox(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(28),
                       boxShadow: [BoxShadow(color: AppTokens.brandPrimary.withValues(alpha: 0.35), blurRadius: 28, offset: const Offset(0, 12))],
                     ),
                     child: const AppLogo(size: 104, radius: 28),
-                  ),
+                  )),
                 ),
                 const SizedBox(height: 20),
                 Text('Simulizi za Sauti',
@@ -93,9 +94,9 @@ class _AboutUsPageWidgetState extends State<AboutUsPageWidget> {
                 Text(trs('utscy6vt'),
                     style: TextStyle(fontFamily: AppTokens.fontFamily, color: body, fontSize: 16.5, height: 1.5)),
                 const SizedBox(height: 22),
-                point('about_point_1'),
-                point('about_point_2'),
-                point('about_point_3'),
+                Reveal(index: 1, child: point('about_point_1')),
+                Reveal(index: 2, child: point('about_point_2')),
+                Reveal(index: 3, child: point('about_point_3')),
               ],
             ),
           ),

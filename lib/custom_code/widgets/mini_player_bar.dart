@@ -12,6 +12,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 
 import '/custom_code/player/player_service.dart';
 import '/custom_code/player/player_ui.dart';
+import '/custom_code/ui/motion.dart';
 import 'full_player.dart';
 
 /// Slim "now playing" bar for the bottom of a page. Hidden when nothing is loaded.
@@ -98,7 +99,20 @@ class MiniPlayerBar extends StatelessWidget {
                           padding: const EdgeInsets.fromLTRB(10, 0, 4, 0),
                           child: Row(
                             children: [
-                              PlayerArtwork(url: item.artUrl, size: 46, radius: 12),
+                              Stack(alignment: Alignment.center, children: [
+                                PlayerArtwork(url: item.artUrl, size: 46, radius: 12),
+                                if (snap.playing)
+                                  Container(
+                                    width: 46,
+                                    height: 46,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withValues(alpha: 0.42),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: const SoundBars(size: 22),
+                                  ),
+                              ]),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
@@ -184,12 +198,15 @@ class MiniPlayerBar extends StatelessWidget {
             ),
           ),
         );
-        return Dismissible(
+        return Reveal(
+          key: ValueKey('mini_player_reveal_${item.id}'),
+          child: Dismissible(
           key: ValueKey('mini_player_${item.id}'),
           direction: DismissDirection.horizontal,
           dismissThresholds: const {DismissDirection.startToEnd: 0.35, DismissDirection.endToStart: 0.35},
           onDismissed: (_) => _close(service, item.id),
           child: bar,
+          ),
         );
       },
     ),

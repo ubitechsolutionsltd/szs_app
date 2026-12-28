@@ -17,6 +17,8 @@ import '/components/language_select_a_lrt_dialog_widget.dart';
 import '/components/logout_alrt_dialog_widget.dart';
 import '/custom_code/player/audio_handler.dart';
 import '/custom_code/ui/app_components.dart';
+import '/custom_code/ui/app_fx.dart';
+import '/custom_code/ui/motion.dart';
 import '/custom_code/ui/app_tokens.dart';
 import '/custom_code/ui/theme_mode_store.dart';
 import '/index.dart';
@@ -119,13 +121,22 @@ class SettingsView extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(AppTokens.screenPadding, 20, AppTokens.screenPadding, 28),
           children: [
-            _ProfileCard(loggedIn: _loggedIn),
+            Reveal(child: _ProfileCard(loggedIn: _loggedIn)),
             const SizedBox(height: 24),
             Text(trs('theme'),
                 style: TextStyle(fontFamily: AppTokens.fontFamily, color: text, fontSize: 18, fontWeight: FontWeight.w800)),
             const SizedBox(height: 12),
-            const _ThemePicker(),
+            const Reveal(index: 1, child: _ThemePicker()),
             const SizedBox(height: 24),
+            ValueListenableBuilder<bool>(
+              valueListenable: AppFx.soundsOn,
+              builder: (_, on, __) => _Row(
+                icon: on ? Icons.music_note_rounded : Icons.music_off_rounded,
+                label: trs('ui_sounds'),
+                toggled: on,
+                onTap: () => AppFx.setSounds(!on),
+              ),
+            ),
             if (_loggedIn)
               _Row(
                 icon: Icons.lock_outline_rounded,
@@ -240,6 +251,7 @@ class _ProfileCard extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
+              color: dark ? AppTokens.darkSurface : AppTokens.surface,
               borderRadius: BorderRadius.circular(AppTokens.radiusCard),
               border: Border.all(color: dark ? AppTokens.darkBorder : AppTokens.border),
               boxShadow: AppTokens.cardShadow(dark),
@@ -288,7 +300,10 @@ class _ThemePicker extends StatelessWidget {
               selected: selected,
               label: label,
               child: GestureDetector(
-                onTap: () => ThemeModeStore.save(value),
+                onTap: () {
+                  AppFx.select();
+                  ThemeModeStore.save(value);
+                },
                 child: AnimatedContainer(
                   duration: AppTokens.fast,
                   padding: const EdgeInsets.symmetric(vertical: 16),
@@ -336,11 +351,14 @@ class _ThemePicker extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.icon, required this.label, required this.onTap, this.value, this.danger = false});
+  const _Row({required this.icon, required this.label, required this.onTap, this.value, this.toggled, this.danger = false});
 
   final IconData icon;
   final String label;
   final String? value;
+
+  /// Shows a switch instead of the arrow when not null.
+  final bool? toggled;
   final VoidCallback onTap;
   final bool danger;
 
@@ -354,9 +372,11 @@ class _Row extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Semantics(
-        button: true,
+        button: toggled == null,
+        toggled: toggled,
+        enabled: true,
         label: label,
-        child: Material(
+        child: Pressable(scale: 0.98, child: Material(
           color: dark ? AppTokens.darkSurface : AppTokens.surface,
           borderRadius: BorderRadius.circular(AppTokens.radiusInput + 2),
           child: InkWell(
@@ -366,6 +386,7 @@ class _Row extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 60),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
+                color: dark ? AppTokens.darkSurface : AppTokens.surface,
                 borderRadius: BorderRadius.circular(AppTokens.radiusInput + 2),
                 border: Border.all(color: dark ? AppTokens.darkBorder : AppTokens.border),
                 boxShadow: AppTokens.cardShadow(dark),
@@ -386,11 +407,14 @@ class _Row extends StatelessWidget {
                   Text(value!, style: TextStyle(fontFamily: AppTokens.fontFamily, color: muted, fontSize: 14)),
                   const SizedBox(width: 6),
                 ],
-                if (!danger) Icon(Icons.chevron_right_rounded, color: muted),
+                if (toggled != null)
+                  ExcludeSemantics(child: IgnorePointer(child: Switch(value: toggled!, onChanged: (_) {})))
+                else if (!danger)
+                  Icon(Icons.chevron_right_rounded, color: muted),
               ]),
             ),
           ),
-        ),
+        )),
       ),
     );
   }

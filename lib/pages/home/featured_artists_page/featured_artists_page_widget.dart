@@ -1,3 +1,4 @@
+import '/custom_code/ui/motion.dart';
 import '/backend/api_requests/api_calls.dart';
 import '/components/custom_center_app_bar_widget.dart';
 import '/flutter_flow/flutter_flow_animations.dart';
@@ -135,7 +136,7 @@ class _FeaturedArtistsPageWidgetState extends State<FeaturedArtistsPageWidget>
                                 children: List.generate(artists.length,
                                     (artistsIndex) {
                                   final artistsItem = artists[artistsIndex];
-                                  return InkWell(
+                                  return Reveal(index: artistsIndex, child: Pressable(child: InkWell(
                                     splashColor: Colors.transparent,
                                     focusColor: Colors.transparent,
                                     hoverColor: Colors.transparent,
@@ -204,7 +205,7 @@ class _FeaturedArtistsPageWidgetState extends State<FeaturedArtistsPageWidget>
                                         ),
                                       ),
                                     ),
-                                  ).animateOnPageLoad(animationsMap[
+                                  ))).animateOnPageLoad(animationsMap[
                                       'artistContainerCompOnPageLoadAnimation']!);
                                 }),
                               );

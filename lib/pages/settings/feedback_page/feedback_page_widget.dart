@@ -1,3 +1,4 @@
+import '/custom_code/ui/app_widgets.dart';
 import '/components/custom_center_app_bar_widget.dart';
 import '/components/feedback_submit_alrt_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -77,6 +78,9 @@ class _FeedbackPageWidgetState extends State<FeedbackPageWidget> {
                     ),
                     scrollDirection: Axis.vertical,
                     children: [
+                      const SizedBox(height: 28.0),
+                      const Center(child: EmptyBadge(icon: Icons.forum_rounded, size: 100.0)),
+                      const SizedBox(height: 44.0),
                       Padding(
                         padding: EdgeInsetsDirectional.fromSTEB(
                             20.0, 0.0, 20.0, 0.0),

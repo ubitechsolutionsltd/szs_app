@@ -1,3 +1,6 @@
+import '/custom_code/ui/motion.dart';
+import '/custom_code/ui/app_tokens.dart';
+import '/custom_code/ui/app_fx.dart';
 import '/backend/api_requests/api_calls.dart';
 import '/components/package_lists_component_widget.dart';
 import '/custom_code/ui/app_palette.dart';
@@ -62,7 +65,8 @@ class _EpisodeListItemWidgetState extends State<EpisodeListItemWidget> {
         1;
     final locked = !owned && price > 0;
     final seconds = functions
-        .jsonValueToInteger(getJsonField(episode, r'''$["audio_duration"]'''));
+        .jsonValueToInteger(getJsonField(episode, r'''$["audio_duration"]''')) ~/
+        1000;
     final image = getJsonField(episode, r'''$.image''')?.toString() ?? '';
     final name = getJsonField(episode, r'''$["name"]''')?.toString() ?? '';
 
@@ -88,12 +92,13 @@ class _EpisodeListItemWidgetState extends State<EpisodeListItemWidget> {
         ]),
       );
     } else if (isCurrent) {
-      trailing = Icon(Icons.graphic_eq_rounded, color: palette.accent, size: 24.0);
+      trailing = SoundBars(color: palette.accent, size: 24.0, playing: FFAppState().playerisplaying);
     } else {
       trailing = Icon(Icons.play_circle_outline_rounded, color: palette.muted, size: 26.0);
     }
 
-    return Container(
+    return AnimatedContainer(
+      duration: AppTokens.medium,
       margin: EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
       padding: EdgeInsets.all(10.0),
       decoration: BoxDecoration(
@@ -143,7 +148,7 @@ class _EpisodeListItemWidgetState extends State<EpisodeListItemWidget> {
               if (seconds > 0) ...[
                 SizedBox(height: 3.0),
                 Text(
-                  '${Duration(seconds: seconds).inMinutes} dak',
+                  trs('minutes_n', args: {'n': '${(seconds / 60).ceil()}'}),
                   style: theme.bodySmall.override(
                     fontFamily: 'SF Pro Display',
                     color: palette.muted,
@@ -175,12 +180,13 @@ class _EpisodeListItemWidgetState extends State<EpisodeListItemWidget> {
         hoverColor: Colors.transparent,
         highlightColor: Colors.transparent,
         onTap: () async {
+          AppFx.tap();
           // Free / owned episodes just play; locked ones go through the shared unlock flow (login prompt,
           // automatic purchase when the balance allows, or the top-up sheet).
           await EpisodeUnlock.run(context, episode: widget.episode);
           if (mounted) _model.updatePage(() {});
         },
-        child: _buildRow(context),
+        child: Pressable(scale: 0.98, child: _buildRow(context)),
       ),
     );
   }

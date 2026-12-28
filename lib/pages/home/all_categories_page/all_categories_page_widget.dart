@@ -81,7 +81,7 @@ class _AllCategoriesPageWidgetState extends State<AllCategoriesPageWidget>
               ),
               Expanded(
                 child: ListView(
-                  padding: EdgeInsets.zero,
+                  padding: const EdgeInsets.symmetric(vertical: 24.0),
                   scrollDirection: Axis.vertical,
                   children: [
                     custom_widgets.CategoryGrid(),

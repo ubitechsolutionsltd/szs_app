@@ -12,6 +12,7 @@ import 'dart:async';
 
 import '/backend/api_requests/api_calls.dart';
 import '/components/song_container_widget.dart';
+import '/custom_code/ui/motion.dart';
 import '/custom_code/ui/app_components.dart';
 import '/custom_code/ui/app_tokens.dart';
 import 'search_suggestions.dart';
@@ -185,14 +186,14 @@ class _SearchViewState extends State<SearchView> {
                     fontWeight: FontWeight.w800,
                     color: FlutterFlowTheme.of(context).tertiary)),
             const SizedBox(height: 14),
-            for (final raw in _results)
-              Padding(
+            for (final (i, raw) in _results.indexed)
+              Reveal(key: ValueKey('$_query-$i'), index: i, child: Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: SongContainerWidget(
                   key: Key('search_result_${StoryStruct.maybeFromMap(raw)!.id}'),
                   story: StoryStruct.maybeFromMap(raw),
                 ),
-              ),
+              )),
           ]),
         );
     }

@@ -3,6 +3,7 @@ import '/custom_code/player/player_service.dart';
 import '/custom_code/ui/app_components.dart';
 import '/custom_code/ui/episode_unlock.dart';
 import '/custom_code/ui/app_tokens.dart';
+import '/custom_code/ui/motion.dart';
 import '/custom_code/ui/app_toast.dart';
 import '/custom_code/ui/wave_background.dart';
 import '/custom_code/ui/app_widgets.dart';
@@ -319,12 +320,20 @@ class _StoryDetailsPageWidgetState extends State<StoryDetailsPageWidget>
               _roundButton(Icons.more_horiz_rounded, 'Zaidi', _openMore),
             ]),
             const SizedBox(height: 8),
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(22),
-                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 28, offset: const Offset(0, 14))],
+            Reveal(
+              offset: const Offset(0, 40),
+              child: SoundRings(
+                active: FFAppState().playerisplaying,
+                reach: 54,
+                radius: 22,
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(22),
+                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 28, offset: const Offset(0, 14))],
+                  ),
+                  child: CoverImage(url: story?.portraitImg, width: 168, height: 224, radius: 22),
+                ),
               ),
-              child: CoverImage(url: story?.portraitImg, width: 168, height: 224, radius: 22),
             ),
           ]),
         ),
@@ -415,7 +424,7 @@ class _StoryDetailsPageWidgetState extends State<StoryDetailsPageWidget>
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(child: _buildHeader(context)),
-        SliverToBoxAdapter(child: _buildDetails(context)),
+        SliverToBoxAdapter(child: Reveal(index: 2, child: _buildDetails(context))),
         SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),

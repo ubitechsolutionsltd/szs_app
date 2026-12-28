@@ -14,6 +14,7 @@ import '/app_state.dart';
 import '/backend/api_requests/api_calls.dart';
 import '/custom_code/ui/app_palette.dart';
 import '/custom_code/ui/app_widgets.dart';
+import '/custom_code/ui/motion.dart';
 import '/index.dart';
 
 /// Horizontal rail of authors (round photos) for the home page.
@@ -62,7 +63,7 @@ class HomeAuthors extends StatelessWidget {
             final userName = getJsonField(author, r'''$.user_name''')?.toString() ?? '';
             final photo = getJsonField(author, r'''$.image''')?.toString() ?? '';
 
-            return InkWell(
+            return Pressable(child: InkWell(
               borderRadius: BorderRadius.circular(AppSpace.radiusMd),
               onTap: () => context.pushNamed(
                 ViewAlbumPageWidget.routeName,
@@ -75,14 +76,11 @@ class HomeAuthors extends StatelessWidget {
               child: SizedBox(
                 width: 80,
                 child: Column(children: [
-                  Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: palette.accent, width: 2)),
-                    child: ClipOval(
-                      child: CachedNetworkImage(
+                  AuthorRing(
+                    child: CachedNetworkImage(
                         imageUrl: photo,
-                        width: 68,
-                        height: 68,
+                        width: 66,
+                        height: 66,
                         fit: BoxFit.cover,
                         placeholder: (_, __) => Container(width: 68, height: 68, color: palette.surfaceHigh),
                         errorWidget: (_, __, ___) => Container(
@@ -92,7 +90,6 @@ class HomeAuthors extends StatelessWidget {
                           child: Icon(Icons.person_rounded, color: palette.muted, size: 34),
                         ),
                       ),
-                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -110,7 +107,7 @@ class HomeAuthors extends StatelessWidget {
                   ),
                 ]),
               ),
-            );
+            ));
           },
         ),
       ),

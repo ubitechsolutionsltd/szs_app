@@ -6,6 +6,8 @@ import 'package:flutter/scheduler.dart' show Ticker;
 import '/flutter_flow/flutter_flow_theme.dart';
 import 'api_cache.dart';
 import 'app_palette.dart';
+import '/custom_code/ui/app_tokens.dart';
+import '/custom_code/ui/motion.dart';
 import 'offline_art.dart';
 import '/flutter_flow/internationalization.dart' show trs;
 
@@ -368,7 +370,7 @@ class EmptyBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
-    return Container(
+    return SoundRings(color: palette.accent, reach: size * 0.24, child: Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -377,6 +379,27 @@ class EmptyBadge extends StatelessWidget {
         border: Border.all(color: palette.accent.withValues(alpha: 0.35), width: 1.5),
       ),
       child: Icon(icon, size: size * 0.46, color: palette.accent),
-    );
+    ));
   }
+}
+
+/// Round author photo inside the app's gold-blue-purple ring.
+class AuthorRing extends StatelessWidget {
+  const AuthorRing({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(2.5),
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: SweepGradient(colors: [AppTokens.coinLight, AppTokens.brandPrimary, Color(0xFF7C4DDB), AppTokens.coinLight]),
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: AppPalette.of(context).solid),
+          child: ClipOval(child: child),
+        ),
+      );
 }

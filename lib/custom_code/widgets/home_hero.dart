@@ -14,6 +14,7 @@ import '/components/song_container_widget.dart';
 import '/custom_code/ui/app_palette.dart';
 import '/custom_code/ui/app_widgets.dart';
 import '/custom_code/ui/home_data.dart';
+import '/custom_code/ui/motion.dart';
 
 /// Auto-advancing carousel of featured story banners for the top of the home page.
 class HomeHero extends StatefulWidget {
@@ -36,7 +37,7 @@ class _HomeHeroState extends State<HomeHero> {
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (!mounted || _count < 2 || !_controller.hasClients) return;
+      if (!mounted || _count < 2 || !_controller.hasClients || reduceMotion(context)) return;
       _controller.animateToPage((_page + 1) % _count,
           duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic);
     });
@@ -52,7 +53,7 @@ class _HomeHeroState extends State<HomeHero> {
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
-    final height = widget.height ?? 210.0;
+    final height = widget.height ?? 232.0;
 
     return SizedBox(
       width: widget.width,
@@ -81,12 +82,20 @@ class _HomeHeroState extends State<HomeHero> {
                   itemBuilder: (context, index) {
                     final story = StoryStruct.maybeFromMap(featured[index]);
                     if (story == null) return const SizedBox.shrink();
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: SongContainerWidget(
-                        key: Key('home_hero_${story.id}'),
-                        story: story,
-                        variant: 'banner',
+                    return AnimatedBuilder(
+                      animation: _controller,
+                      builder: (context, child) {
+                        final page = _controller.position.haveDimensions ? _controller.page ?? 0.0 : 0.0;
+                        final away = (page - index).abs().clamp(0.0, 1.0);
+                        return Transform.scale(scale: reduceMotion(context) ? 1 : 1 - away * 0.08, child: child);
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: SongContainerWidget(
+                          key: Key('home_hero_${story.id}'),
+                          story: story,
+                          variant: 'banner',
+                        ),
                       ),
                     );
                   },

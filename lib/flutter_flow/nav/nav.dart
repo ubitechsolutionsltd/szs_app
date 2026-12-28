@@ -92,7 +92,7 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
         FFRoute(
           name: '_initialize',
           path: '/',
-          builder: (context, _) => _landingPage(appStateNotifier),
+          builder: (context, _) => SplashPageWidget(),
         ),
         FFRoute(
           name: HomePageWidget.routeName,
@@ -390,12 +390,11 @@ extension NavigationExtensions on BuildContext {
             );
 
   void safePop() {
-    // If there is only one route on the stack, navigate to the initial
-    // page instead of popping.
+    // If there is only one route on the stack, go home instead of popping.
     if (canPop()) {
       pop();
     } else {
-      go('/');
+      go(HomePageWidget.routePath);
     }
   }
 }

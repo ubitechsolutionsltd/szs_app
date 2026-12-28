@@ -51,10 +51,13 @@ class PlayableItem {
       subtitle: subtitle,
       artUrl: asString(episode['image']),
       remoteUrl: asString(episode['audio']),
-      durationSeconds: asInt(pick('audio_duration', 'audioDuration')),
+      durationSeconds: asInt(pick('audio_duration', 'audioDuration')) ~/ 1000, // the API sends milliseconds
       raw: episode,
     );
   }
+
+  /// Older versions saved the API's milliseconds as seconds; no episode lasts a day.
+  static int _savedSeconds(int value) => value > 86400 ? value ~/ 1000 : value;
 
   PlayableItem copyWith({String? remoteUrl, String? subtitle}) => PlayableItem(
         id: id,
@@ -84,7 +87,7 @@ class PlayableItem {
         subtitle: json['subtitle']?.toString() ?? '',
         artUrl: json['art_url']?.toString() ?? '',
         remoteUrl: json['remote_url']?.toString() ?? '',
-        durationSeconds: (json['duration'] as num?)?.toInt() ?? 0,
+        durationSeconds: _savedSeconds((json['duration'] as num?)?.toInt() ?? 0),
       );
 
   @override

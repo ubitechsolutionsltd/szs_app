@@ -3,13 +3,12 @@ import '/custom_code/ui/app_tokens.dart';
 import '/custom_code/ui/app_widgets.dart';
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/components/custom_loading_indicator_widget.dart';
-import '/flutter_flow/flutter_flow_animations.dart';
+import '/custom_code/ui/motion.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/backend/schema/structs/index.dart';
 import '/index.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import 'home_page_model.dart';
 export 'home_page_model.dart';
@@ -24,143 +23,15 @@ class HomePageWidget extends StatefulWidget {
   State<HomePageWidget> createState() => _HomePageWidgetState();
 }
 
-class _HomePageWidgetState extends State<HomePageWidget>
-    with TickerProviderStateMixin {
+class _HomePageWidgetState extends State<HomePageWidget> {
   late HomePageModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
-
-  final animationsMap = <String, AnimationInfo>{};
 
   @override
   void initState() {
     super.initState();
     _model = createModel(context, () => HomePageModel());
-
-    animationsMap.addAll({
-      'columnOnPageLoadAnimation': AnimationInfo(
-        trigger: AnimationTrigger.onPageLoad,
-        effectsBuilder: () => [
-          FadeEffect(
-            curve: Curves.easeInOut,
-            delay: 50.0.ms,
-            duration: 600.0.ms,
-            begin: 0.0,
-            end: 1.0,
-          ),
-          MoveEffect(
-            curve: Curves.easeInOut,
-            delay: 50.0.ms,
-            duration: 600.0.ms,
-            begin: Offset(0.0, -20.0),
-            end: Offset(0.0, 0.0),
-          ),
-        ],
-      ),
-      'containerOnPageLoadAnimation1': AnimationInfo(
-        trigger: AnimationTrigger.onPageLoad,
-        effectsBuilder: () => [
-          FadeEffect(
-            curve: Curves.easeInOut,
-            delay: 50.0.ms,
-            duration: 600.0.ms,
-            begin: 0.0,
-            end: 1.0,
-          ),
-          MoveEffect(
-            curve: Curves.easeInOut,
-            delay: 50.0.ms,
-            duration: 600.0.ms,
-            begin: Offset(0.0, -20.0),
-            end: Offset(0.0, 0.0),
-          ),
-        ],
-      ),
-      'containerOnPageLoadAnimation2': AnimationInfo(
-        trigger: AnimationTrigger.onPageLoad,
-        effectsBuilder: () => [
-          FadeEffect(
-            curve: Curves.easeInOut,
-            delay: 50.0.ms,
-            duration: 600.0.ms,
-            begin: 0.0,
-            end: 1.0,
-          ),
-        ],
-      ),
-      'rowOnPageLoadAnimation1': AnimationInfo(
-        trigger: AnimationTrigger.onPageLoad,
-        effectsBuilder: () => [
-          FadeEffect(
-            curve: Curves.easeInOut,
-            delay: 100.0.ms,
-            duration: 600.0.ms,
-            begin: 0.0,
-            end: 1.0,
-          ),
-        ],
-      ),
-      'containerOnPageLoadAnimation3': AnimationInfo(
-        trigger: AnimationTrigger.onPageLoad,
-        effectsBuilder: () => [
-          FadeEffect(
-            curve: Curves.easeInOut,
-            delay: 100.0.ms,
-            duration: 600.0.ms,
-            begin: 0.0,
-            end: 1.0,
-          ),
-        ],
-      ),
-      'rowOnPageLoadAnimation2': AnimationInfo(
-        trigger: AnimationTrigger.onPageLoad,
-        effectsBuilder: () => [
-          FadeEffect(
-            curve: Curves.easeInOut,
-            delay: 100.0.ms,
-            duration: 600.0.ms,
-            begin: 0.0,
-            end: 1.0,
-          ),
-        ],
-      ),
-      'listViewOnPageLoadAnimation': AnimationInfo(
-        trigger: AnimationTrigger.onPageLoad,
-        effectsBuilder: () => [
-          FadeEffect(
-            curve: Curves.easeInOut,
-            delay: 100.0.ms,
-            duration: 600.0.ms,
-            begin: 0.0,
-            end: 1.0,
-          ),
-        ],
-      ),
-      'rowOnPageLoadAnimation3': AnimationInfo(
-        trigger: AnimationTrigger.onPageLoad,
-        effectsBuilder: () => [
-          FadeEffect(
-            curve: Curves.easeInOut,
-            delay: 150.0.ms,
-            duration: 600.0.ms,
-            begin: 0.0,
-            end: 1.0,
-          ),
-        ],
-      ),
-      'artistContainerCompOnPageLoadAnimation': AnimationInfo(
-        trigger: AnimationTrigger.onPageLoad,
-        effectsBuilder: () => [
-          FadeEffect(
-            curve: Curves.easeInOut,
-            delay: 100.0.ms,
-            duration: 600.0.ms,
-            begin: 0.0,
-            end: 1.0,
-          ),
-        ],
-      ),
-    });
   }
 
   @override
@@ -189,7 +60,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
               Column(
                 mainAxisSize: MainAxisSize.max,
                 children: [
-                  custom_widgets.HomeHeader(),
+                  Reveal(index: 0, child: custom_widgets.HomeHeader()),
                   Expanded(
                     child: ListView(
                       padding: EdgeInsets.fromLTRB(
@@ -200,7 +71,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                       ),
                       scrollDirection: Axis.vertical,
                       children: [
-                        custom_widgets.HomeHero(),
+                        Reveal(index: 1, child: custom_widgets.HomeHero()),
                         SizedBox(height: 24.0),
                         SectionHeader(
             title: FFLocalizations.of(context).getText(
@@ -213,7 +84,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                 context.pushNamed(AllCategoriesPageWidget.routeName),
           ),
           SizedBox(height: 14.0),
-          custom_widgets.HomeCategories(),
+          Reveal(index: 2, child: custom_widgets.HomeCategories()),
           SizedBox(height: 28.0),
           SectionHeader(
             title: FFLocalizations.of(context).getText(
@@ -225,7 +96,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
             onAction: () => context.pushNamed(QuickPicksPageWidget.routeName),
           ),
           SizedBox(height: 14.0),
-          custom_widgets.HomeTrending(),
+          Reveal(index: 3, child: custom_widgets.HomeTrending()),
           SizedBox(height: 20.0),
           SectionHeader(
             title: FFLocalizations.of(context).getText(
@@ -238,7 +109,7 @@ class _HomePageWidgetState extends State<HomePageWidget>
                 context.pushNamed(FeaturedArtistsPageWidget.routeName),
           ),
           SizedBox(height: 14.0),
-          custom_widgets.HomeAuthors(),
+          Reveal(index: 4, child: custom_widgets.HomeAuthors()),
           SizedBox(height: 24.0),
                       ],
                     ),

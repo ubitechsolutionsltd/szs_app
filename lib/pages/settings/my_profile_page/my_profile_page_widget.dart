@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '/custom_code/ui/motion.dart';
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/index.dart';
 import '/custom_code/ui/app_palette.dart';
@@ -113,11 +114,11 @@ class _MyProfilePageWidgetState extends State<MyProfilePageWidget> {
       padding: EdgeInsets.fromLTRB(20.0, 12.0, 20.0, 32.0),
       children: [
         Center(
-          child: Container(
+          child: SoundRings(color: palette.accent, reach: 24.0, child: Container(
             padding: EdgeInsets.all(3.0),
             decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: palette.accent, width: 2.5)),
             child: avatar,
-          ),
+          )),
         ),
         SizedBox(height: 14.0),
         Center(
@@ -154,7 +155,7 @@ class _MyProfilePageWidgetState extends State<MyProfilePageWidget> {
           ),
         ),
         SizedBox(height: 24.0),
-        custom_widgets.WalletCard(),
+        Reveal(index: 2, child: custom_widgets.WalletCard()),
         if ([state.fullname, state.email, state.phonenumber, state.bio, state.joinedat]
             .any((v) => v.trim().isNotEmpty)) ...[
         SizedBox(height: 24.0),

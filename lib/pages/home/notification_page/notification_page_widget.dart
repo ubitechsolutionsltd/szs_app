@@ -1,3 +1,4 @@
+import '/custom_code/ui/motion.dart';
 import '/backend/api_requests/api_calls.dart';
 import '/components/custom_center_app_bar_widget.dart';
 import '/components/no_notification_yet_comp_widget.dart';
@@ -140,7 +141,7 @@ class _NotificationPageWidgetState extends State<NotificationPageWidget>
                               return Padding(
                                 padding: EdgeInsetsDirectional.fromSTEB(
                                     20.0, 16.0, 20.0, 16.0),
-                                child: Wrap(
+                                child: Reveal(index: notificationsIndex, child: Wrap(
                                   spacing: 16.0,
                                   runSpacing: 16.0,
                                   alignment: WrapAlignment.start,
@@ -374,7 +375,7 @@ class _NotificationPageWidgetState extends State<NotificationPageWidget>
                                       ),
                                     ),
                                   ],
-                                ).animateOnPageLoad(
+                                )).animateOnPageLoad(
                                     animationsMap['wrapOnPageLoadAnimation']!),
                               );
                             },

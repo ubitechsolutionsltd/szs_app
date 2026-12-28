@@ -3,7 +3,9 @@ import '/backend/schema/structs/index.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/custom_code/ui/adaptive.dart';
 import '/custom_code/ui/app_palette.dart';
+import '/custom_code/ui/app_fx.dart';
 import '/custom_code/ui/app_tokens.dart';
+import '/custom_code/ui/motion.dart';
 import '/custom_code/ui/wave_background.dart';
 import '/custom_code/player/download_manager.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -64,9 +66,18 @@ class FullPlayer extends StatelessWidget {
                     ),
                   ),
                 ),
-                const Align(
+                Align(
                     alignment: Alignment.bottomCenter,
-                    child: FooterWave(height: 150)),
+                    child: SizedBox(
+                      height: 150,
+                      child: SoundStrands(
+                          centre: 0.6,
+                          height: 0.3,
+                          strands: 9,
+                          opacity: 0.4,
+                          color: _glow,
+                          active: snap.playing),
+                    )),
                 SafeArea(
                   child: item == null
                       ? _empty(context)
@@ -193,12 +204,18 @@ class FullPlayer extends StatelessWidget {
                     child: Center(
                         child:
                             Column(mainAxisSize: MainAxisSize.min, children: [
-                      PlayerArtwork(
-                          url: item.artUrl,
-                          size: artWidth,
-                          aspect: 1.18,
-                          radius: 24,
-                          playing: snap.playing),
+                      SoundRings(
+                        active: snap.playing,
+                        color: _glow,
+                        reach: 46,
+                        radius: 24,
+                        child: PlayerArtwork(
+                            url: item.artUrl,
+                            size: artWidth,
+                            aspect: 1.18,
+                            radius: 24,
+                            playing: snap.playing),
+                      ),
                       const SizedBox(height: 26),
                       Text(item.title,
                           textAlign: TextAlign.center,
@@ -544,7 +561,10 @@ class _PlayButtonState extends State<_PlayButton>
         onTapDown: (_) => setState(() => _pressed = true),
         onTapUp: (_) => setState(() => _pressed = false),
         onTapCancel: () => setState(() => _pressed = false),
-        onTap: widget.onTap,
+        onTap: () {
+          AppFx.tap();
+          widget.onTap();
+        },
         child: AnimatedBuilder(
           animation: _pulse,
           builder: (context, child) {

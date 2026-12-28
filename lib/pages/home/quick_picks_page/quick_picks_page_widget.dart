@@ -1,3 +1,4 @@
+import '/custom_code/ui/motion.dart';
 import '/backend/api_requests/api_calls.dart';
 import '/components/custom_center_app_bar_widget.dart';
 import '/components/custom_loading_indicator_widget.dart';
@@ -141,7 +142,7 @@ class _QuickPicksPageWidgetState extends State<QuickPicksPageWidget>
                                         (trendingsIndex) {
                                       final trendingsItem =
                                           trendings[trendingsIndex];
-                                      return wrapWithModel(
+                                      return Reveal(index: trendingsIndex, child: wrapWithModel(
                                         model:
                                             _model.songContainerModels.getModel(
                                           StoryStruct.maybeFromMap(
@@ -159,8 +160,7 @@ class _QuickPicksPageWidgetState extends State<QuickPicksPageWidget>
                                           story: StoryStruct.maybeFromMap(
                                               trendingsItem)!,
                                         ),
-                                      ).animateOnPageLoad(animationsMap[
-                                          'songContainerOnPageLoadAnimation']!);
+                                      ));
                                     }),
                                   );
                                 },

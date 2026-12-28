@@ -17,6 +17,7 @@ import '/custom_code/ui/api_cache.dart';
 import '/custom_code/ui/app_theme.dart';
 import '/custom_code/ui/glass.dart';
 import '/custom_code/ui/episode_unlock.dart';
+import '/custom_code/ui/app_fx.dart';
 import '/custom_code/ui/theme_mode_store.dart';
 import '/custom_code/player/player_service.dart';
 import '/custom_code/widgets/index.dart' as custom_widgets;
@@ -37,12 +38,14 @@ void main() async {
   await appState.initializePersistedState();
 
   await ThemeModeStore.init();
+  await AppFx.init();
   await ApiCache.init();
 
   await actions.initPlayer();
   // When playback advances to a locked episode and the balance already covers it, buy it with no dialog so
   // listening never stops to ask; otherwise the usual locked card/prompt is shown, unchanged.
   PlayerService.autoUnlock = EpisodeUnlock.silentUnlock;
+  AppFx.isListening = () => PlayerService.instance.snapshot.value.playing;
 
   runApp(ChangeNotifierProvider(
     create: (context) => appState,
@@ -72,11 +75,12 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   /// Keeps the coin balance current without needing a logout/login: refreshed
   /// periodically and whenever the app comes back to the foreground.
   Future<void> _refreshWalletCoins() async {
-    if (!_appStateNotifier.loggedIn) return;
+    if (!FFAppState().isLogin) return;
     try {
       final response = await GeneralGroup.meCall.call();
       final coin = GeneralGroup.loginCall.walletcoin(response.jsonBody);
       if (coin != null && coin != FFAppState().walletcoin) {
+        if (coin > FFAppState().walletcoin) AppFx.coin();
         FFAppState().walletcoin = coin;
         FFAppState().update(() {});
       }

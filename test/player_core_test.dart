@@ -157,8 +157,8 @@ void main() {
     });
 
     test('episode maps from the API and from structs both work', () {
-      final api = PlayableItem.fromEpisodeMap({'id': 7, 'content_id': '3', 'name': 'N', 'audio': 'u', 'audio_duration': 90});
-      final struct = PlayableItem.fromEpisodeMap({'id': '7', 'contentId': 3, 'name': 'N', 'audio': 'u', 'audioDuration': 90.0});
+      final api = PlayableItem.fromEpisodeMap({'id': 7, 'content_id': '3', 'name': 'N', 'audio': 'u', 'audio_duration': 90000});
+      final struct = PlayableItem.fromEpisodeMap({'id': '7', 'contentId': 3, 'name': 'N', 'audio': 'u', 'audioDuration': 90000.0});
       expect(api.contentId, 3);
       expect(struct.durationSeconds, 90);
       expect(api, struct);

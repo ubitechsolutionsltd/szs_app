@@ -1,6 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/material.dart' hide CupertinoPageTransitionsBuilder;
 
 import 'app_tokens.dart';
+import 'glass.dart';
+import 'motion.dart';
 
 /// Builds the app-wide [ThemeData] from [AppTokens], so stock Material widgets (inputs, buttons, sheets,
 /// dialogs, sliders, nav bar…) match the blue-and-white brand without per-screen styling.
@@ -51,6 +54,11 @@ class AppTheme {
       cardColor: surface,
       dividerColor: border,
       splashFactory: InkRipple.splashFactory,
+      pageTransitionsTheme: const PageTransitionsTheme(builders: {
+        TargetPlatform.android: _RisePageTransitionsBuilder(),
+        TargetPlatform.iOS: _BackedCupertinoTransitionsBuilder(),
+        TargetPlatform.macOS: _BackedCupertinoTransitionsBuilder(),
+      }),
       appBarTheme: AppBarTheme(
         backgroundColor: background,
         foregroundColor: text,
@@ -130,6 +138,34 @@ class AppTheme {
         ),
       ),
       dividerTheme: DividerThemeData(color: border, thickness: 1, space: 1),
+    );
+  }
+}
+
+/// iOS keeps its native slide and swipe-back. Pages have see-through scaffolds, so each one carries its own
+/// background here; otherwise both pages would show through each other while sliding.
+class _BackedCupertinoTransitionsBuilder extends CupertinoPageTransitionsBuilder {
+  const _BackedCupertinoTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation,
+          Animation<double> secondaryAnimation, Widget child) =>
+      super.buildTransitions(route, context, animation, secondaryAnimation, AuroraBackground(child: child));
+}
+
+/// Android: the new page fades in while rising a little.
+class _RisePageTransitionsBuilder extends PageTransitionsBuilder {
+  const _RisePageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation,
+      Animation<double> secondaryAnimation, Widget child) {
+    final page = AuroraBackground(child: child);
+    if (reduceMotion(context)) return page;
+    final t = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+    return FadeTransition(
+      opacity: t,
+      child: SlideTransition(position: Tween(begin: const Offset(0, 0.05), end: Offset.zero).animate(t), child: page),
     );
   }
 }

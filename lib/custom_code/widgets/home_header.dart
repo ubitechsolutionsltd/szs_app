@@ -11,6 +11,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 import 'package:cached_network_image/cached_network_image.dart';
 
 import '/app_state.dart';
+import '/custom_code/ui/motion.dart';
 import '/custom_code/ui/app_palette.dart';
 import '/index.dart';
 
@@ -94,6 +95,8 @@ class HomeHeader extends StatelessWidget {
               ],
             ),
           ),
+          ExcludeSemantics(child: SoundBars(size: 24, color: palette.accent.withValues(alpha: 0.7))),
+          const SizedBox(width: 14),
           if (!appState.skipUser)
             Material(
               color: palette.surface,

@@ -1,8 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import 'app_fx.dart';
 import 'app_logo.dart';
 import 'app_tokens.dart';
+import 'motion.dart';
 import 'wave_background.dart';
 import '/flutter_flow/internationalization.dart' show trs;
 
@@ -52,6 +55,12 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent = _accent(context);
     final enabled = onPressed != null && !loading;
+    final onTap = enabled
+        ? () {
+            AppFx.tap();
+            onPressed!();
+          }
+        : null;
     final primary = kind == AppButtonKind.primary;
     final fg = primary ? (_isDark(context) ? const Color(0xFF04182B) : Colors.white) : accent;
 
@@ -96,7 +105,7 @@ class AppButton extends StatelessWidget {
                 : null,
           ),
           child: ElevatedButton(
-            onPressed: enabled ? onPressed : null,
+            onPressed: onTap,
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.transparent,
               disabledBackgroundColor: Colors.transparent,
@@ -110,7 +119,7 @@ class AppButton extends StatelessWidget {
         );
       case AppButtonKind.secondary:
         button = OutlinedButton(
-          onPressed: enabled ? onPressed : null,
+          onPressed: onTap,
           style: OutlinedButton.styleFrom(
             backgroundColor: _surface(context),
             minimumSize: size,
@@ -120,10 +129,10 @@ class AppButton extends StatelessWidget {
           child: content,
         );
       case AppButtonKind.text:
-        button = TextButton(onPressed: enabled ? onPressed : null, style: TextButton.styleFrom(minimumSize: size), child: content);
+        button = TextButton(onPressed: onTap, style: TextButton.styleFrom(minimumSize: size), child: content);
     }
 
-    return Semantics(button: true, enabled: enabled, label: label, child: ExcludeSemantics(child: button));
+    return Semantics(button: true, enabled: enabled, label: label, child: ExcludeSemantics(child: Pressable(enabled: enabled, child: button)));
   }
 }
 
@@ -144,6 +153,7 @@ class AppTextField extends StatefulWidget {
     this.onSubmitted,
     this.focusNode,
     this.autofillHints,
+    this.inputFormatters,
     this.enabled = true,
   });
 
@@ -160,6 +170,7 @@ class AppTextField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final FocusNode? focusNode;
   final Iterable<String>? autofillHints;
+  final List<TextInputFormatter>? inputFormatters;
   final bool enabled;
 
   @override
@@ -180,6 +191,7 @@ class _AppTextFieldState extends State<AppTextField> {
       keyboardType: widget.keyboardType,
       textInputAction: widget.textInputAction,
       autofillHints: widget.autofillHints,
+      inputFormatters: widget.inputFormatters,
       validator: widget.validator,
       onChanged: widget.onChanged,
       onFieldSubmitted: widget.onSubmitted,
@@ -188,6 +200,7 @@ class _AppTextFieldState extends State<AppTextField> {
       decoration: InputDecoration(
         hintText: widget.hint,
         errorText: widget.errorText,
+        errorMaxLines: 3,
         prefixIcon: widget.icon == null ? null : Icon(widget.icon, color: muted, size: 22),
         suffixIcon: widget.obscure
             ? IconButton(
@@ -305,7 +318,7 @@ class StoryCard extends StatelessWidget {
       return Semantics(
         button: onTap != null,
         label: authorText.isEmpty ? title : '$title, $authorText',
-        child: Material(
+        child: Pressable(enabled: onTap != null, scale: 0.98, child: Material(
           color: _surface(context),
           borderRadius: BorderRadius.circular(AppTokens.radiusCard),
           child: InkWell(
@@ -339,14 +352,14 @@ class StoryCard extends StatelessWidget {
               ]),
             ),
           ),
-        ),
+        )),
       );
     }
 
     return Semantics(
       button: onTap != null,
       label: authorText.isEmpty ? title : '$title, $authorText',
-      child: GestureDetector(
+      child: Pressable(enabled: onTap != null, child: GestureDetector(
         onTap: onTap,
         child: SizedBox(
           width: width,
@@ -373,7 +386,7 @@ class StoryCard extends StatelessWidget {
             if (listensWidget != null) ...[const SizedBox(height: 6), listensWidget],
           ]),
         ),
-      ),
+      )),
     );
   }
 }
@@ -391,16 +404,24 @@ class CategoryTile extends StatelessWidget {
   final List<Color>? gradient;
   final VoidCallback? onTap;
 
-  /// Used to pick a gradient when [gradient] is null, so tiles are stable per position.
+  /// Picks a gradient for categories without a colour of their own.
   final int index;
+
+  /// Well-known categories keep one colour on every screen.
+  static final _ownGradients = <IconData, List<Color>>{
+    Icons.theater_comedy_rounded: AppTokens.categoryGreen,
+    Icons.auto_fix_high_rounded: AppTokens.categoryPurple,
+    Icons.search_rounded: AppTokens.categoryOrange,
+    Icons.favorite_rounded: AppTokens.categoryPink,
+  };
 
   @override
   Widget build(BuildContext context) {
-    final colors = gradient ?? AppTokens.categoryGradients[index % AppTokens.categoryGradients.length];
+    final colors = gradient ?? _ownGradients[icon] ?? AppTokens.categoryGradients[index % AppTokens.categoryGradients.length];
     return Semantics(
       button: true,
       label: label,
-      child: DecoratedBox(
+      child: Pressable(child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppTokens.radiusCard),
           boxShadow: [BoxShadow(color: colors.last.withValues(alpha: 0.28), blurRadius: 14, offset: const Offset(0, 6))],
@@ -409,15 +430,19 @@ class CategoryTile extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(AppTokens.radiusCard),
-          onTap: onTap,
+          onTap: onTap == null
+              ? null
+              : () {
+                  AppFx.select();
+                  onTap!();
+                },
           child: Ink(
             height: 84,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppTokens.radiusCard),
               gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors),
             ),
-            child: ClipRRect(borderRadius: BorderRadius.circular(AppTokens.radiusCard - 8), child: Stack(children: [
+            child: ClipRRect(borderRadius: BorderRadius.circular(AppTokens.radiusCard), child: Stack(children: [
               if ((imageUrl ?? '').trim().isNotEmpty)
                 Positioned.fill(
                   child: CachedNetworkImage(
@@ -445,7 +470,7 @@ class CategoryTile extends StatelessWidget {
                 bottom: -14,
                 child: Icon(icon, size: 84, color: Colors.white.withValues(alpha: 0.16)),
               ),
-              Row(children: [
+              Positioned.fill(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: Row(children: [
                 Container(
                   width: 44,
                   height: 44,
@@ -457,11 +482,11 @@ class CategoryTile extends StatelessWidget {
                   child: Text(label,
                       maxLines: 2, overflow: TextOverflow.ellipsis, style: _style(context, 16, FontWeight.w800, color: Colors.white)),
                 ),
-              ]),
+              ]))),
             ])),
           ),
         ),
-      )),
+      ))),
     );
   }
 }
@@ -488,11 +513,15 @@ class EmptyState extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Container(
-                  width: 112,
-                  height: 112,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: accent.withValues(alpha: 0.10)),
-                  child: Icon(icon, size: 52, color: accent),
+                SoundRings(
+                  color: accent,
+                  reach: 22,
+                  child: Container(
+                    width: 112,
+                    height: 112,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: accent.withValues(alpha: 0.10)),
+                    child: Icon(icon, size: 52, color: accent),
+                  ),
                 ),
                 const SizedBox(height: 20),
                 Text(title, textAlign: TextAlign.center, style: _style(context, 20, FontWeight.w800)),
@@ -615,42 +644,73 @@ class PillTabs extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(color: trackColor, borderRadius: BorderRadius.circular(AppTokens.radiusPill)),
-      child: Row(children: [
-        for (var i = 0; i < labels.length; i++)
-          Expanded(
-            child: Semantics(
-              button: true,
-              selected: i == selected,
-              label: labels[i],
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onChanged(i),
-                child: AnimatedContainer(
-                  duration: AppTokens.fast,
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: i == selected ? (onGradient ? Colors.white : accent) : Colors.transparent,
-                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-                  ),
-                  child: Text(
-                    labels[i],
-                    style: _style(
-                      context,
-                      14,
-                      FontWeight.w700,
-                      color: i == selected
-                          ? (onGradient ? AppTokens.brandPrimary : Colors.white)
-                          : (onGradient ? Colors.white : _muted(context)),
+      child: Stack(children: [
+        Positioned.fill(
+          child: SlidingPill(
+            index: selected,
+            count: labels.length,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: onGradient ? Colors.white : accent,
+                borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+              ),
+            ),
+          ),
+        ),
+        Row(children: [
+          for (var i = 0; i < labels.length; i++)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: i == selected,
+                label: labels[i],
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    if (i != selected) AppFx.select();
+                    onChanged(i);
+                  },
+                  child: SizedBox(
+                    height: 44,
+                    child: Center(
+                      child: AnimatedDefaultTextStyle(
+                        duration: AppTokens.medium,
+                        style: _style(
+                          context,
+                          14,
+                          FontWeight.w700,
+                          color: i == selected
+                              ? (onGradient ? AppTokens.brandPrimary : Colors.white)
+                              : (onGradient ? Colors.white : _muted(context)),
+                        ),
+                        child: Text(labels[i]),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
+        ]),
       ]),
     );
   }
+}
+
+/// Slides [child] under the selected one of [count] equal columns.
+class SlidingPill extends StatelessWidget {
+  const SlidingPill({super.key, required this.index, required this.count, required this.child});
+
+  final int index;
+  final int count;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedAlign(
+        duration: reduceMotion(context) ? Duration.zero : const Duration(milliseconds: 380),
+        curve: Curves.easeOutBack,
+        alignment: Alignment(count < 2 ? 0 : -1 + 2 * index / (count - 1), 0),
+        child: FractionallySizedBox(widthFactor: 1 / count, heightFactor: 1, child: child),
+      );
 }
 
 /// Bottom navigation destination description.
@@ -684,40 +744,68 @@ class AppBottomNav extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
-          child: Row(children: [
-            for (var i = 0; i < items.length; i++)
-              Expanded(
-                child: Semantics(
-                  button: true,
-                  selected: i == currentIndex,
-                  label: items[i].label,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(20),
-                    onTap: () => onSelected(i),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 58),
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        AnimatedContainer(
-                          duration: AppTokens.fast,
-                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: i == currentIndex ? accent.withValues(alpha: dark ? 0.22 : 0.14) : Colors.transparent,
-                            borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-                          ),
-                          child: Icon(i == currentIndex ? items[i].selectedIcon : items[i].icon,
-                              size: 24, color: i == currentIndex ? accent : _muted(context)),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(items[i].label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: _style(context, 12, i == currentIndex ? FontWeight.w800 : FontWeight.w500,
-                                color: i == currentIndex ? accent : _muted(context))),
-                      ]),
+          child: Stack(children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 4,
+              height: 34,
+              child: SlidingPill(
+                index: currentIndex,
+                count: items.length,
+                child: Center(
+                  child: Container(
+                    width: 62,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: AppTokens.coinGradient,
+                      ),
+                      borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                      boxShadow: [BoxShadow(color: accent.withValues(alpha: 0.38), blurRadius: 14, offset: const Offset(0, 5))],
                     ),
                   ),
                 ),
               ),
+            ),
+            Row(children: [
+              for (var i = 0; i < items.length; i++)
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: i == currentIndex,
+                    label: items[i].label,
+                    child: InkResponse(
+                      radius: 40,
+                      onTap: () {
+                        if (i != currentIndex) AppFx.select();
+                        onSelected(i);
+                      },
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 60),
+                        child: Column(children: [
+                          SizedBox(
+                            height: 42,
+                            child: AnimatedScale(
+                              scale: i == currentIndex ? 1.08 : 1,
+                              duration: const Duration(milliseconds: 380),
+                              curve: Curves.easeOutBack,
+                              child: Icon(i == currentIndex ? items[i].selectedIcon : items[i].icon,
+                                  size: 24, color: i == currentIndex ? Colors.white : _muted(context)),
+                            ),
+                          ),
+                          Text(items[i].label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: _style(context, 12, i == currentIndex ? FontWeight.w800 : FontWeight.w500,
+                                  color: i == currentIndex ? accent : _muted(context))),
+                        ]),
+                      ),
+                    ),
+                  ),
+                ),
+            ]),
           ]),
         ),
       ),
@@ -736,7 +824,16 @@ class AuthHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final wave = Theme.of(context).brightness == Brightness.dark ? AppTokens.darkAccent : AppTokens.brandPrimary;
+    return Stack(clipBehavior: Clip.none, children: [
+      Positioned(
+        left: 0,
+        right: 0,
+        top: -30,
+        height: 130,
+        child: SoundStrands(centre: 0.5, height: 0.38, strands: 8, opacity: 0.3, color: wave),
+      ),
+      Padding(
       padding: const EdgeInsets.fromLTRB(AppTokens.screenPadding - 8, 0, AppTokens.screenPadding, 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
@@ -758,17 +855,17 @@ class AuthHeader extends StatelessWidget {
           const Spacer(),
           Padding(
             padding: const EdgeInsets.only(right: 4),
-            child: DecoratedBox(
+            child: SoundRings(color: wave, reach: 16, radius: 16, child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [BoxShadow(color: AppTokens.brandPrimary.withValues(alpha: 0.35), blurRadius: 16, offset: const Offset(0, 6))],
               ),
               child: const AppLogo(size: 46, radius: 14),
-            ),
+            )),
           ),
         ]),
         const SizedBox(height: 12),
-        Padding(
+        Reveal(child: Padding(
           padding: const EdgeInsets.only(left: 8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: _style(context, AppTokens.fsScreenTitle + 2, FontWeight.w800, height: 1.15)),
@@ -777,9 +874,10 @@ class AuthHeader extends StatelessWidget {
               Text(subtitle!, style: _style(context, 16, FontWeight.w400, color: _muted(context), height: 1.45)),
             ],
           ]),
-        ),
+        )),
       ]),
-    );
+    ),
+    ]);
   }
 }
 
@@ -971,7 +1069,10 @@ class _FaqCardState extends State<FaqCard> {
           label: widget.question,
           child: InkWell(
             borderRadius: BorderRadius.circular(AppTokens.radiusInput + 2),
-            onTap: () => setState(() => _open = !_open),
+            onTap: () {
+              AppFx.select();
+              setState(() => _open = !_open);
+            },
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
               child: Row(children: [

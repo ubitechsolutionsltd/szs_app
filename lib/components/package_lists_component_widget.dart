@@ -1,5 +1,8 @@
 import '/custom_code/ui/glass.dart';
 import '/custom_code/ui/app_palette.dart';
+import '/custom_code/ui/app_fx.dart';
+import '/custom_code/ui/motion.dart';
+import '/custom_code/ui/phone_prompt.dart';
 import '/backend/api_requests/api_calls.dart';
 import '/components/custom_loading_indicator_widget.dart';
 import '/components/package_item_widget.dart';
@@ -188,12 +191,14 @@ class _PackageListsComponentWidgetState
                               builder: (context) => Padding(
                                 padding: EdgeInsetsDirectional.fromSTEB(
                                     0.0, 5.0, 0.0, 5.0),
-                                child: InkWell(
+                                child: Reveal(index: packagesIndex, child: Pressable(child: InkWell(
                                   splashColor: Colors.transparent,
                                   focusColor: Colors.transparent,
                                   hoverColor: Colors.transparent,
                                   highlightColor: Colors.transparent,
                                   onTap: () async {
+                                    AppFx.coin();
+                                    if (!await PhonePrompt.ensureForPayment(context) || !mounted) return;
                                     var _shouldSetState = false;
                                     FFAppState().isLoading = true;
                                     FFAppState().update(() {});
@@ -344,7 +349,7 @@ class _PackageListsComponentWidgetState
                                           packagesItem)!,
                                     ),
                                   ),
-                                ),
+                                ))),
                               ),
                             );
                           },

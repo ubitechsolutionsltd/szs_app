@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '/flutter_flow/flutter_flow_theme.dart';
+import 'app_fx.dart';
 import 'app_palette.dart';
 
 enum ToastType { success, error, info }
@@ -25,12 +26,15 @@ class AppToast {
       case ToastType.success:
         accent = const Color(0xFF34C759);
         icon = Icons.check_circle_rounded;
+        AppFx.success();
       case ToastType.error:
         accent = palette.error;
         icon = Icons.error_rounded;
+        AppFx.error();
       case ToastType.info:
         accent = palette.accent;
         icon = Icons.info_rounded;
+        AppFx.select();
     }
 
     final messenger = ScaffoldMessenger.of(context);
@@ -56,7 +60,13 @@ class AppToast {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: accent, size: 22),
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: const Duration(milliseconds: 520),
+                curve: Curves.elasticOut,
+                builder: (_, t, child) => Transform.scale(scale: t, child: child),
+                child: Icon(icon, color: accent, size: 22),
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(

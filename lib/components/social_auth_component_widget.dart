@@ -1,5 +1,6 @@
 import '/auth/firebase_auth/auth_util.dart';
 import '/custom_code/ui/app_toast.dart';
+import '/custom_code/ui/phone_prompt.dart';
 import '/backend/api_requests/api_calls.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -123,6 +124,7 @@ class _SocialAuthComponentWidgetState extends State<SocialAuthComponentWidget> {
                         HomePageWidget.routeName, context.mounted);
 
                     AppToast.success(context, trs('login_ok'));
+                    PhonePrompt.afterLogin();
                     if (_shouldSetState) safeSetState(() {});
                     return;
                   } else {
@@ -252,6 +254,7 @@ class _SocialAuthComponentWidgetState extends State<SocialAuthComponentWidget> {
                           HomePageWidget.routeName, context.mounted);
 
                       AppToast.success(context, trs('login_ok'));
+                      PhonePrompt.afterLogin();
                       if (_shouldSetState) safeSetState(() {});
                       return;
                     } else {

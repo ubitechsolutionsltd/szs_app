@@ -19,6 +19,7 @@ import '/custom_code/ui/app_components.dart';
 import '/custom_code/ui/app_tokens.dart';
 import '/custom_code/ui/app_widgets.dart';
 import '/custom_code/ui/auth_gate.dart';
+import '/custom_code/ui/motion.dart';
 import '/index.dart';
 
 enum _SavedPhase { loading, guest, error, empty, ready }
@@ -71,6 +72,7 @@ class _LibraryViewState extends State<LibraryView> {
 
   Future<void> _topUp() async {
     await showModalBottomSheet(
+      showDragHandle: false,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       useSafeArea: true,
@@ -100,7 +102,10 @@ class _LibraryViewState extends State<LibraryView> {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               const Icon(Icons.toll_rounded, color: Colors.white, size: 20),
               const SizedBox(width: 6),
-              Text(isLoggedIn ? '$coins' : trs('gdn2b1x7'),
+              if (isLoggedIn)
+                CountUp(value: coins, style: const TextStyle(fontFamily: AppTokens.fontFamily, color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800))
+              else
+                Text(trs('gdn2b1x7'),
                   style: const TextStyle(
                       fontFamily: AppTokens.fontFamily, color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
               if (isLoggedIn) ...[
@@ -158,7 +163,7 @@ class _LibraryViewState extends State<LibraryView> {
             separatorBuilder: (_, __) => const SizedBox(height: 12),
             itemBuilder: (context, i) {
               final story = StoryStruct.maybeFromMap(_saved[i])!;
-              return SongContainerWidget(key: Key('library_saved_${story.id}'), story: story);
+              return Reveal(index: i, child: SongContainerWidget(key: Key('library_saved_${story.id}'), story: story));
             },
           ),
         );

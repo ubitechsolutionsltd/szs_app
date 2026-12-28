@@ -1,4 +1,5 @@
 // Automatic FlutterFlow imports
+import '/custom_code/ui/motion.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -54,6 +55,7 @@ class CategoryGrid extends StatelessWidget {
           child: GridView.count(
             crossAxisCount: Adaptive.tileColumns(context),
             shrinkWrap: true,
+            padding: EdgeInsets.zero,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 14,
             crossAxisSpacing: 14,
@@ -66,19 +68,20 @@ class CategoryGrid extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: GridView.builder(
             shrinkWrap: true,
+            padding: EdgeInsets.zero,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: categories.length,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: Adaptive.tileColumns(context),
               mainAxisSpacing: 14,
               crossAxisSpacing: 14,
-              mainAxisExtent: 84,
+              mainAxisExtent: 132,
             ),
             itemBuilder: (context, index) {
               final category = categories[index];
               final name = getJsonField(category, r'''$.name''')?.toString() ?? '';
               final id = int.tryParse(getJsonField(category, r'''$.id''')?.toString() ?? '') ?? index;
-              return CategoryTile(
+              return Reveal(index: index, child: CategoryTile(
                 label: name,
                 icon: categoryIconFor(name),
                 imageUrl: getJsonField(category, r'''$.image''')?.toString(),
@@ -91,7 +94,7 @@ class CategoryGrid extends StatelessWidget {
                     'index': serializeParam(getJsonField(category, r'''$.id'''), ParamType.int),
                   }.withoutNulls,
                 ),
-              );
+              ));
             },
           ),
         ),

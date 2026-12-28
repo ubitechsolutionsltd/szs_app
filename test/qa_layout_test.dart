@@ -7,6 +7,7 @@ import 'package:simulizi/components/logout_alrt_dialog_widget.dart';
 import 'package:simulizi/components/package_payment_success_widget.dart';
 import 'package:simulizi/custom_code/ui/app_components.dart';
 import 'package:simulizi/custom_code/ui/episode_unlock.dart';
+import 'package:simulizi/custom_code/ui/phone_prompt.dart';
 import 'package:simulizi/custom_code/ui/app_theme.dart';
 import 'package:simulizi/custom_code/widgets/library_view.dart';
 import 'package:simulizi/custom_code/widgets/settings_view.dart';
@@ -42,6 +43,16 @@ void main() {
           child: LockedEpisodeCard(episode: {'id': 1, 'is_audio_coin': 300, 'is_buy': 0}),
         ),
     'payment card': () => const PackagePaymentSuccessWidget(amount: '200.0', lipanumber: '83816242', paymentlink: 'https://example.com/pay'),
+    'phone prompt': () => const Align(alignment: Alignment.bottomCenter, child: PhonePromptSheet(forPayment: true)),
+    'bottom nav': () => Align(
+          alignment: Alignment.bottomCenter,
+          child: AppBottomNav(currentIndex: 3, onSelected: (_) {}, items: const [
+            AppNavItem(label: 'Mwanzo', icon: Icons.home_outlined, selectedIcon: Icons.home_rounded),
+            AppNavItem(label: 'Tafuta', icon: Icons.search_rounded, selectedIcon: Icons.search_rounded),
+            AppNavItem(label: 'Maktaba', icon: Icons.library_music_outlined, selectedIcon: Icons.library_music_rounded),
+            AppNavItem(label: 'Mipangilio', icon: Icons.settings_outlined, selectedIcon: Icons.settings_rounded),
+          ]),
+        ),
     'empty state': () => const EmptyState(
           icon: Icons.favorite_border_rounded,
           title: 'Hakuna ulizohifadhi',

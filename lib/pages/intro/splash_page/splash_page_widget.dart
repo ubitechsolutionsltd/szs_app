@@ -1,12 +1,12 @@
+import '/custom_code/ui/app_fx.dart';
 import '/custom_code/ui/app_logo.dart';
 import '/custom_code/ui/app_tokens.dart';
+import '/custom_code/ui/motion.dart';
 import '/custom_code/ui/wave_background.dart';
-import '/flutter_flow/flutter_flow_animations.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/index.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import 'splash_page_model.dart';
 export 'splash_page_model.dart';
@@ -21,13 +21,10 @@ class SplashPageWidget extends StatefulWidget {
   State<SplashPageWidget> createState() => _SplashPageWidgetState();
 }
 
-class _SplashPageWidgetState extends State<SplashPageWidget>
-    with TickerProviderStateMixin {
+class _SplashPageWidgetState extends State<SplashPageWidget> {
   late SplashPageModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
-
-  final animationsMap = <String, AnimationInfo>{};
 
   @override
   void initState() {
@@ -36,11 +33,13 @@ class _SplashPageWidgetState extends State<SplashPageWidget>
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
+      AppFx.welcome();
       await Future.delayed(
         Duration(
           milliseconds: 2200,
         ),
       );
+      if (!mounted) return;
       if (FFAppState().isIntro == true) {
         if (FFAppState().isLogin == true) {
           if (FFAppState().isInfo == true) {
@@ -59,32 +58,6 @@ class _SplashPageWidgetState extends State<SplashPageWidget>
       }
     });
 
-    animationsMap.addAll({
-      'imageOnPageLoadAnimation': AnimationInfo(
-        trigger: AnimationTrigger.onPageLoad,
-        effectsBuilder: () => [
-          FadeEffect(
-            curve: Curves.easeInOut,
-            delay: 50.0.ms,
-            duration: 2000.0.ms,
-            begin: 0.0,
-            end: 1.0,
-          ),
-        ],
-      ),
-      'textOnPageLoadAnimation': AnimationInfo(
-        trigger: AnimationTrigger.onPageLoad,
-        effectsBuilder: () => [
-          FadeEffect(
-            curve: Curves.easeInOut,
-            delay: 50.0.ms,
-            duration: 2000.0.ms,
-            begin: 0.0,
-            end: 1.0,
-          ),
-        ],
-      ),
-    });
   }
 
   @override
@@ -109,52 +82,59 @@ class _SplashPageWidgetState extends State<SplashPageWidget>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(34.0),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.22),
-                          blurRadius: 30.0,
-                          offset: const Offset(0, 12),
+                  SoundRings(
+                    reach: 120.0,
+                    radius: 34.0,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(begin: reduceMotion(context) ? 1.0 : 0.4, end: 1.0),
+                      duration: const Duration(milliseconds: 1100),
+                      curve: Curves.elasticOut,
+                      builder: (_, t, child) => Transform.scale(scale: t, child: child),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(34.0),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.22),
+                              blurRadius: 30.0,
+                              offset: const Offset(0, 12),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    child: const AppLogo(size: 116.0, radius: 34.0),
-                  ).animateOnPageLoad(animationsMap['imageOnPageLoadAnimation']!),
-                  const SizedBox(height: 22.0),
-                  Text(
-                    'Simulizi za Sauti',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontFamily: AppTokens.fontFamily,
-                      color: Colors.white,
-                      fontSize: 30.0,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.4,
-                    ),
-                  ).animateOnPageLoad(animationsMap['textOnPageLoadAnimation']!),
-                  const SizedBox(height: 8.0),
-                  Text(
-                    trs('about_tagline'),
-                    style: TextStyle(
-                      fontFamily: AppTokens.fontFamily,
-                      color: Colors.white.withValues(alpha: 0.9),
-                      fontSize: 17.0,
-                      fontStyle: FontStyle.italic,
-                      letterSpacing: 0.4,
-                    ),
-                  ).animateOnPageLoad(animationsMap['textOnPageLoadAnimation']!),
-                  const SizedBox(height: 48.0),
-                  const SizedBox(
-                    width: 30.0,
-                    height: 30.0,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 3.0,
-                      valueColor: AlwaysStoppedAnimation(Colors.white),
-                      backgroundColor: Color(0x33FFFFFF),
+                        child: const AppLogo(size: 116.0, radius: 34.0),
+                      ),
                     ),
                   ),
+                  const SizedBox(height: 34.0),
+                  const Reveal(
+                    index: 4,
+                    child: Text(
+                      'Simulizi za Sauti',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: AppTokens.fontFamily,
+                        color: Colors.white,
+                        fontSize: 34.0,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.8,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8.0),
+                  Reveal(
+                    index: 7,
+                    child: Text(
+                      trs('about_tagline'),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: AppTokens.fontFamily,
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontSize: 17.0,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 44.0),
+                  const SoundBars(size: 34.0, bars: 5),
                 ],
               ),
             ),

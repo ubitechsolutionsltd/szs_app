@@ -13,6 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '/app_state.dart';
 import '/backend/api_requests/api_calls.dart';
+import '/custom_code/ui/motion.dart';
 import '/custom_code/ui/app_toast.dart';
 import '/custom_code/ui/auth_gate.dart';
 import '/components/song_container_widget.dart';
@@ -288,15 +289,15 @@ class _AuthorProfileState extends State<AuthorProfile> {
               ]),
             )
           else
-            for (final raw in data.stories)
+            for (final (i, raw) in data.stories.indexed)
               if (StoryStruct.maybeFromMap(raw) != null)
-                Padding(
+                Reveal(index: i, child: Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: SongContainerWidget(
                     key: Key('author_story_${StoryStruct.maybeFromMap(raw)!.id}'),
                     story: StoryStruct.maybeFromMap(raw),
                   ),
-                ),
+                )),
         ],
       ),
     );

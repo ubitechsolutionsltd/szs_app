@@ -8,6 +8,7 @@ import '/backend/api_requests/api_calls.dart';
 import '/components/package_lists_component_widget.dart';
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/flutter_flow/flutter_flow_util.dart';
+import 'app_fx.dart';
 import 'app_components.dart';
 import 'app_tokens.dart';
 import 'auth_gate.dart';
@@ -66,6 +67,7 @@ class EpisodeUnlock {
     }
 
     await showModalBottomSheet<void>(
+      showDragHandle: false,
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -399,6 +401,7 @@ class _UnlockingDialogState extends State<_UnlockingDialog> with SingleTickerPro
     } catch (_) {}
     if (!mounted) return;
     setState(() => _phase = ok ? _Phase.done : _Phase.failed);
+    ok ? AppFx.success() : AppFx.error();
     if (ok) _burst.forward();
     await Future<void>.delayed(Duration(milliseconds: ok ? 1300 : 1800));
     if (mounted) Navigator.of(context).pop(ok);
@@ -549,6 +552,7 @@ class _TopUpSheet extends StatelessWidget {
                       onTap: () async {
                         Navigator.of(context).pop();
                         await showModalBottomSheet<void>(
+                          showDragHandle: false,
                           context: context,
                           isScrollControlled: true,
                           useSafeArea: true,

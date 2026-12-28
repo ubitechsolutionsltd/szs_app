@@ -3,8 +3,10 @@ import '/backend/schema/structs/index.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/index.dart';
+import '/custom_code/ui/app_fx.dart';
 import '/custom_code/ui/app_palette.dart';
 import '/custom_code/ui/app_tokens.dart';
+import '/custom_code/ui/motion.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -51,6 +53,7 @@ class _SongContainerWidgetState extends State<SongContainerWidget> {
 
   /// Loads the story's episodes, then opens the story page.
   Future<void> _openStory() async {
+            AppFx.tap();
             var _shouldSetState = false;
             FFAppState().isLoading = true;
             FFAppState().update(() {});
@@ -96,11 +99,11 @@ class _SongContainerWidgetState extends State<SongContainerWidget> {
     context.watch<FFAppState>();
     switch (widget.variant) {
       case 'card':
-        return _buildCard(context);
+        return Pressable(child: _buildCard(context));
       case 'banner':
-        return _buildBanner(context);
+        return Pressable(scale: 0.98, child: _buildBanner(context));
       default:
-        return _buildRow(context);
+        return Pressable(scale: 0.98, child: _buildRow(context));
     }
   }
 

@@ -1,3 +1,4 @@
+import '/custom_code/ui/motion.dart';
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/backend/api_requests/api_calls.dart';
 import '/components/custom_center_app_bar_widget.dart';
@@ -159,7 +160,7 @@ class _SubCatListPageWidgetState extends State<SubCatListPageWidget>
                                     children: List.generate(content.length,
                                         (contentIndex) {
                                       final contentItem = content[contentIndex];
-                                      return wrapWithModel(
+                                      return Reveal(index: contentIndex, child: wrapWithModel(
                                         model:
                                             _model.songContainerModels.getModel(
                                           StoryStruct.maybeFromMap(contentItem)!
@@ -176,8 +177,7 @@ class _SubCatListPageWidgetState extends State<SubCatListPageWidget>
                                           story: StoryStruct.maybeFromMap(
                                               contentItem)!,
                                         ),
-                                      ).animateOnPageLoad(animationsMap[
-                                          'songContainerOnPageLoadAnimation']!);
+                                      ));
                                     }),
                                   );
                                 },

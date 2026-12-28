@@ -1,3 +1,4 @@
+import '/custom_code/ui/app_widgets.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'package:auto_size_text/auto_size_text.dart';
@@ -77,15 +78,7 @@ class _ArtistContainerCompWidgetState extends State<ArtistContainerCompWidget> {
                 child: Container(
                   width: 82.0,
                   height: 82.0,
-                  padding: EdgeInsets.all(2.5),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: FlutterFlowTheme.of(context).primary,
-                      width: 2.0,
-                    ),
-                  ),
-                  child: ClipOval(
+                  child: AuthorRing(
                   child: CachedNetworkImage(
                     fadeInDuration: Duration(milliseconds: 500),
                     fadeOutDuration: Duration(milliseconds: 500),

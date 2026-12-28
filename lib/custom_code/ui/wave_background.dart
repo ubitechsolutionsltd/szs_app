@@ -1,6 +1,75 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'app_tokens.dart';
+import 'motion.dart';
+
+/// Flowing sound-wave strands: the brand's signature, drawn behind every blue header, the splash and the player.
+class SoundStrands extends StatelessWidget {
+  const SoundStrands({super.key, this.centre = 0.6, this.height = 0.3, this.strands = 6, this.opacity = 0.34, this.color = Colors.white, this.active = true});
+
+  /// Vertical middle and half-height of the bundle, as fractions of the available height.
+  final double centre;
+  final double height;
+  final int strands;
+  final double opacity;
+  final Color color;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: RepaintBoundary(
+          child: LoopBuilder(
+            duration: const Duration(seconds: 14),
+            active: active,
+            builder: (_, t, __) => CustomPaint(
+              painter: _StrandsPainter(t, centre, height, strands, color.withValues(alpha: opacity)),
+              size: Size.infinite,
+            ),
+          ),
+        ),
+      );
+}
+
+class _StrandsPainter extends CustomPainter {
+  _StrandsPainter(this.t, this.centre, this.height, this.strands, this.color);
+
+  final double t;
+  final double centre;
+  final double height;
+  final int strands;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    const steps = 48;
+    for (var s = 0; s < strands; s++) {
+      final k = strands == 1 ? 0.0 : s / (strands - 1);
+      final path = Path();
+      for (var i = 0; i <= steps; i++) {
+        final x = i / steps;
+        // Quiet at the edges, loud in the middle. Whole-number speeds keep the loop seamless.
+        final envelope = math.sin(math.pi * x);
+        final y = math.sin(2 * math.pi * (x * 1.25 + t * 2 + k * 0.22)) * 0.65 + math.sin(2 * math.pi * (x * 2.3 - t * 3 + k * 0.4)) * 0.35;
+        final dy = size.height * (centre + height * envelope * y * (0.35 + 0.65 * k));
+        i == 0 ? path.moveTo(0, dy) : path.lineTo(size.width * x, dy);
+      }
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.4
+          ..strokeJoin = StrokeJoin.round
+          ..color = color.withValues(alpha: color.a * (0.35 + 0.65 * k)),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StrandsPainter old) => old.t != t || old.color != color;
+}
 
 /// Brand blue gradient with soft layered waves (splash, player footer, auth headers).
 /// Pure widgets/painting: no image assets.
@@ -22,7 +91,13 @@ class WaveBackground extends StatelessWidget {
         ),
       ),
       child: waves
-          ? CustomPaint(painter: _WavePainter(), child: child ?? const SizedBox.expand())
+          ? CustomPaint(
+              painter: _WavePainter(),
+              child: Stack(fit: StackFit.expand, children: [
+                const SoundStrands(centre: 0.76, height: 0.1, strands: 8, opacity: 0.5),
+                if (child != null) child!,
+              ]),
+            )
           : child,
     );
   }
@@ -63,7 +138,11 @@ class HeaderWaves extends StatelessWidget {
   const HeaderWaves({super.key});
 
   @override
-  Widget build(BuildContext context) => CustomPaint(painter: _HeaderWavePainter(), size: Size.infinite);
+  Widget build(BuildContext context) => CustomPaint(
+        painter: _HeaderWavePainter(),
+        size: Size.infinite,
+        child: const SoundStrands(),
+      );
 }
 
 class _HeaderWavePainter extends CustomPainter {

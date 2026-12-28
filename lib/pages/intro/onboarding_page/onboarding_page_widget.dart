@@ -1,6 +1,8 @@
 import '/backend/schema/structs/index.dart';
 import '/custom_code/ui/app_components.dart';
+import '/custom_code/ui/app_fx.dart';
 import '/custom_code/ui/app_tokens.dart';
+import '/custom_code/ui/motion.dart';
 import '/custom_code/ui/app_logo.dart';
 import '/custom_code/ui/app_palette.dart';
 import '/custom_code/ui/app_toast.dart';
@@ -166,6 +168,31 @@ class _OnboardingPageWidgetState extends State<OnboardingPageWidget> {
     );
   }
 
+  /// The slide being swiped away tips back and fades, so the next one feels like it comes forward.
+  Widget _depth(int index, Widget slide) {
+    if (reduceMotion(context)) return slide;
+    final controller = _model.pageViewController!;
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (_, child) {
+        final page = controller.position.haveDimensions ? controller.page ?? 0.0 : controller.initialPage.toDouble();
+        final d = (page - index).clamp(-1.0, 1.0);
+        return Opacity(
+          opacity: 1 - d.abs() * 0.7,
+          child: Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.0011)
+              ..rotateY(d * 0.45)
+              ..scaleByDouble(1 - d.abs() * 0.12, 1 - d.abs() * 0.12, 1, 1),
+            child: child,
+          ),
+        );
+      },
+      child: slide,
+    );
+  }
+
   Widget _buildBody(BuildContext context) {
     final palette = AppPalette.of(context);
     final theme = FlutterFlowTheme.of(context);
@@ -213,11 +240,12 @@ class _OnboardingPageWidgetState extends State<OnboardingPageWidget> {
           child: PageView.builder(
             controller: _model.pageViewController ??= PageController(initialPage: 0),
             onPageChanged: (_) async {
+              AppFx.select();
               FFAppState().introIndex = _model.pageViewCurrentIndex;
               safeSetState(() {});
             },
             itemCount: introList.length,
-            itemBuilder: (context, index) => _slide(context, introList[index], index),
+            itemBuilder: (context, index) => _depth(index, _slide(context, introList[index], index)),
           ),
         ),
         SizedBox(height: 18.0),

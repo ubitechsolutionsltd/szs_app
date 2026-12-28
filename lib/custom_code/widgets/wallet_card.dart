@@ -14,7 +14,10 @@ import 'package:webviewx_plus/webviewx_plus.dart';
 import '/app_state.dart';
 import '/backend/api_requests/api_calls.dart';
 import '/components/package_lists_component_widget.dart';
+import '/custom_code/ui/app_fx.dart';
 import '/custom_code/ui/app_palette.dart';
+import '/custom_code/ui/motion.dart';
+import '/custom_code/ui/wave_background.dart';
 
 /// Coin balance card with refresh and top-up, shared by the profile and library screens.
 class WalletCard extends StatelessWidget {
@@ -24,6 +27,7 @@ class WalletCard extends StatelessWidget {
   final double? height;
 
   Future<void> _refresh() async {
+    AppFx.coin();
     final response = await GeneralGroup.meCall.call();
     final coin = GeneralGroup.loginCall.walletcoin(response.jsonBody);
     if (coin != null) {
@@ -34,6 +38,7 @@ class WalletCard extends StatelessWidget {
 
   Future<void> _topUp(BuildContext context) async {
     await showModalBottomSheet(
+      showDragHandle: false,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       useSafeArea: true,
@@ -62,7 +67,7 @@ class WalletCard extends StatelessWidget {
 
     return Container(
       width: width,
-      padding: const EdgeInsets.all(20),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppSpace.radiusLg),
         gradient: LinearGradient(
@@ -72,7 +77,11 @@ class WalletCard extends StatelessWidget {
         ),
         boxShadow: [BoxShadow(color: palette.accent.withValues(alpha: 0.28), blurRadius: 18, offset: const Offset(0, 8))],
       ),
-      child: Column(
+      child: Stack(children: [
+        const Positioned.fill(child: SoundStrands(centre: 0.45, height: 0.28)),
+        Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -96,7 +105,7 @@ class WalletCard extends StatelessWidget {
             ),
           ]),
           const SizedBox(height: 4),
-          Text('${FFAppState().walletcoin}',
+          CountUp(value: FFAppState().walletcoin,
               style: theme.bodyMedium.override(
                   fontFamily: 'SF Pro Display',
                   color: onGradient,
@@ -119,11 +128,16 @@ class WalletCard extends StatelessWidget {
               icon: const Icon(Icons.add_circle_outline_rounded),
               label: Text(trs('top_up'),
                   style: TextStyle(fontFamily: 'SF Pro Display', fontWeight: FontWeight.w800)),
-              onPressed: () => _topUp(context),
+              onPressed: () {
+                AppFx.tap();
+                _topUp(context);
+              },
             ),
           ),
         ],
       ),
+        ),
+      ]),
     );
   }
 }
