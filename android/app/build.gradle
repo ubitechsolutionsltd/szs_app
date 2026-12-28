@@ -54,6 +54,21 @@ android {
         checkReleaseBuilds false
     }
 
+    // Only for APKs that are sent to people directly (ORG_GRADLE_PROJECT_compressApkLibs=true flutter build apk): a much smaller file,
+    // but Android unpacks the libraries on install. Play compresses its own downloads, so the AAB does not need it.
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging = project.hasProperty('compressApkLibs')
+            // Plugins add small libraries for every processor. A folder for one that Flutter was not built for would let
+            // the APK install on such a phone and then crash, so it is left out.
+            if (project.hasProperty('compressApkLibs')) {
+                def targets = (project.findProperty('target-platform') ?: '').toString().split(',')
+                ['armeabi-v7a': 'android-arm', 'arm64-v8a': 'android-arm64', 'x86_64': 'android-x64', 'x86': 'android-x86']
+                    .each { abi, target -> if (!targets.contains(target)) excludes += "lib/${abi}/**" }
+            }
+        }
+    }
+
     defaultConfig {
         // Standby app (separate Play Console listing) while the original com.simulizi.ruhundwa
         // upload keystore password remains unrecoverable. See android-keys-standby/.
@@ -89,5 +104,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
+    implementation "com.google.android.play:app-update:2.1.0"
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.2.20"
 }

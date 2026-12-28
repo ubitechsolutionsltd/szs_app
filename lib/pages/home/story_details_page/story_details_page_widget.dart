@@ -1,6 +1,7 @@
 import '/custom_code/actions/index.dart' as actions;
 import '/custom_code/player/player_service.dart';
 import '/custom_code/ui/app_components.dart';
+import '/custom_code/ui/app_launch.dart';
 import '/custom_code/ui/episode_unlock.dart';
 import '/custom_code/ui/app_tokens.dart';
 import '/custom_code/ui/motion.dart';
@@ -58,8 +59,11 @@ class _StoryDetailsPageWidgetState extends State<StoryDetailsPageWidget>
     super.initState();
     _model = createModel(context, () => StoryDetailsPageModel());
 
+    if (_reopened) _showLastEpisode();
+
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
+      if (_reopened) return;
       final episodes = widget.episodes?.toList() ?? [];
       final playable = episodes.firstWhere(
         (e) =>
@@ -119,6 +123,18 @@ class _StoryDetailsPageWidgetState extends State<StoryDetailsPageWidget>
     _model.dispose();
 
     super.dispose();
+  }
+
+  /// Opened by the app itself at launch, not by a tap: show the page without starting to play.
+  final bool _reopened = AppLaunch.restoring;
+
+  /// Points a reopened page at the episode the player stopped on, or the first one that can be played.
+  void _showLastEpisode() {
+    final list = widget.episodes is List ? (widget.episodes as List).whereType<Map>() : const <Map>[];
+    final last = PlayerService.instance.currentItemId;
+    FFAppState().nowPlaying = list.where((e) => int.tryParse('${e['id']}') == last).firstOrNull ??
+        list.where((e) => !EpisodeUnlock.isLocked(e)).firstOrNull ??
+        list.firstOrNull;
   }
 
   late bool _bookmarked = widget.story?.isBookmark == 1;
@@ -433,6 +449,7 @@ class _StoryDetailsPageWidgetState extends State<StoryDetailsPageWidget>
                 : custom_widgets.AudioPlayerWidget(
                     width: double.infinity,
                     command: FFAppState().playercommand,
+                    autoStart: !_reopened,
                     episode: FFAppState().nowPlaying,
                     episodes: widget.episodes,
                     subtitle: widget.story?.artistName ?? '',

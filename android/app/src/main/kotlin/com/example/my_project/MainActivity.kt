@@ -6,6 +6,8 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.SoundPool
 import android.os.Build
+import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import com.google.android.play.core.install.model.UpdateAvailability
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
@@ -60,6 +62,37 @@ class MainActivity : AudioServiceActivity() {
                     }
                 } else {
                     result.notImplemented()
+                }
+            }
+        // Empties secure storage when its contents can no longer be decrypted (see SecureStorageHealth in Dart).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "szs/storage")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "reset") {
+                    result.success(getSharedPreferences("FlutterSecureStorage", MODE_PRIVATE).edit().clear().commit())
+                } else {
+                    result.notImplemented()
+                }
+            }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "szs/app")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "version" -> {
+                        val info = packageManager.getPackageInfo(packageName, 0)
+                        @Suppress("DEPRECATION")
+                        val build = if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
+                        result.success(mapOf("version" to info.versionName, "build" to build.toString()))
+                    }
+                    // Fails for a copy that was not installed from Google Play.
+                    "updateAvailable" -> AppUpdateManagerFactory.create(applicationContext).appUpdateInfo
+                        .addOnSuccessListener {
+                            when (it.updateAvailability()) {
+                                UpdateAvailability.UPDATE_NOT_AVAILABLE -> result.success(false)
+                                UpdateAvailability.UNKNOWN -> result.success(null)
+                                else -> result.success(true)
+                            }
+                        }
+                        .addOnFailureListener { result.error("update", it.message, null) }
+                    else -> result.notImplemented()
                 }
             }
         // Android 13+ hides the playback notification (and its lock-screen controls) until the user has granted

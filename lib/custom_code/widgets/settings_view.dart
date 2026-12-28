@@ -10,6 +10,7 @@ import 'package:flutter/material.dart' hide RepeatMode;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:webviewx_plus/webviewx_plus.dart';
 
 import '/backend/api_requests/api_calls.dart';
@@ -18,6 +19,8 @@ import '/components/logout_alrt_dialog_widget.dart';
 import '/custom_code/player/audio_handler.dart';
 import '/custom_code/ui/app_components.dart';
 import '/custom_code/ui/app_fx.dart';
+import '/custom_code/ui/app_info.dart';
+import '/custom_code/ui/app_toast.dart';
 import '/custom_code/ui/motion.dart';
 import '/custom_code/ui/app_tokens.dart';
 import '/custom_code/ui/theme_mode_store.dart';
@@ -164,6 +167,11 @@ class SettingsView extends StatelessWidget {
               label: trs('jpp0w391'),
               onTap: () => context.pushNamed(FeedbackPageWidget.routeName),
             ),
+            const SizedBox(height: 12),
+            Text(trs('app_section'),
+                style: TextStyle(fontFamily: AppTokens.fontFamily, color: text, fontSize: 18, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 12),
+            const _AppSection(),
             const SizedBox(height: 12),
             if (_loggedIn) ...[
               _Row(
@@ -350,8 +358,83 @@ class _ThemePicker extends StatelessWidget {
   }
 }
 
+/// Update check, rating, sharing and the installed version.
+class _AppSection extends StatefulWidget {
+  const _AppSection();
+
+  @override
+  State<_AppSection> createState() => _AppSectionState();
+}
+
+class _AppSectionState extends State<_AppSection> {
+  bool _checking = false;
+
+  Future<void> _checkUpdate() async {
+    if (_checking) return;
+    setState(() => _checking = true);
+    final status = await AppInfo.checkForUpdate();
+    if (!mounted) return;
+    setState(() => _checking = false);
+    if (status == UpdateStatus.upToDate) {
+      AppToast.success(context, trs('update_none'));
+      return;
+    }
+    final available = status == UpdateStatus.available;
+    final open = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(trs(available ? 'update_available' : 'update_check')),
+        content: Text(trs(available ? 'update_available_msg' : 'update_unknown_msg')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(trs('later'))),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(trs(available ? 'update_now' : 'open_store')),
+          ),
+        ],
+      ),
+    );
+    if (open == true) await _openStore();
+  }
+
+  Future<void> _openStore({bool review = false}) async {
+    final opened = await AppInfo.openStore(review: review);
+    if (!opened && mounted) AppToast.error(context, trs('store_failed'));
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        _Row(
+          icon: Icons.system_update_rounded,
+          label: trs('update_check'),
+          busy: _checking,
+          onTap: _checkUpdate,
+        ),
+        _Row(icon: Icons.star_outline_rounded, label: trs('rate_app'), onTap: () => _openStore(review: true)),
+        Builder(
+          builder: (rowContext) => _Row(
+            icon: Icons.share_rounded,
+            label: trs('share_app'),
+            onTap: () => Share.share('${trs('share_generic')}${AppInfo.storeUrl}',
+                sharePositionOrigin: getWidgetBoundingBox(rowContext)),
+          ),
+        ),
+        FutureBuilder(
+          future: AppInfo.installed(),
+          builder: (_, snapshot) {
+            final info = snapshot.data;
+            return _Row(
+              icon: Icons.verified_outlined,
+              label: trs('app_version'),
+              value: info == null ? '-' : (info.build.isEmpty ? info.version : '${info.version} (${info.build})'),
+            );
+          },
+        ),
+      ]);
+}
+
 class _Row extends StatelessWidget {
-  const _Row({required this.icon, required this.label, required this.onTap, this.value, this.toggled, this.danger = false});
+  const _Row({required this.icon, required this.label, this.onTap, this.value, this.toggled, this.danger = false, this.busy = false});
 
   final IconData icon;
   final String label;
@@ -359,8 +442,12 @@ class _Row extends StatelessWidget {
 
   /// Shows a switch instead of the arrow when not null.
   final bool? toggled;
-  final VoidCallback onTap;
+  /// Null for a row that only shows a value.
+  final VoidCallback? onTap;
   final bool danger;
+
+  /// Shows a spinner instead of the arrow.
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
@@ -372,11 +459,11 @@ class _Row extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Semantics(
-        button: toggled == null,
+        button: toggled == null && onTap != null,
         toggled: toggled,
         enabled: true,
         label: label,
-        child: Pressable(scale: 0.98, child: Material(
+        child: Pressable(scale: onTap == null ? 1 : 0.98, child: Material(
           color: dark ? AppTokens.darkSurface : AppTokens.surface,
           borderRadius: BorderRadius.circular(AppTokens.radiusInput + 2),
           child: InkWell(
@@ -409,7 +496,9 @@ class _Row extends StatelessWidget {
                 ],
                 if (toggled != null)
                   ExcludeSemantics(child: IgnorePointer(child: Switch(value: toggled!, onChanged: (_) {})))
-                else if (!danger)
+                else if (busy)
+                  const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.4))
+                else if (!danger && onTap != null)
                   Icon(Icons.chevron_right_rounded, color: muted),
               ]),
             ),

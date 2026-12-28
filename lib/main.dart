@@ -18,6 +18,7 @@ import '/custom_code/ui/app_theme.dart';
 import '/custom_code/ui/glass.dart';
 import '/custom_code/ui/episode_unlock.dart';
 import '/custom_code/ui/app_fx.dart';
+import '/custom_code/ui/app_launch.dart';
 import '/custom_code/ui/theme_mode_store.dart';
 import '/custom_code/player/player_service.dart';
 import '/custom_code/widgets/index.dart' as custom_widgets;
@@ -39,6 +40,9 @@ void main() async {
 
   await ThemeModeStore.init();
   await AppFx.init();
+  await AppLaunch.init();
+  // Installs from before this flag moved out of secure storage.
+  if (appState.isIntro) await AppLaunch.markIntroSeen();
   await ApiCache.init();
 
   await actions.initPlayer();
@@ -116,6 +120,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     });
     _appStateNotifier = AppStateNotifier.instance;
     _router = createRouter(_appStateNotifier);
+    AppLaunch.track(_router);
     userStream = simuliziFirebaseUserStream()
       ..listen((user) {
         _appStateNotifier.update(user);
@@ -214,6 +219,7 @@ class _NavBarPageState extends State<NavBarPage> {
     super.initState();
     _currentPageName = widget.initialPage ?? _currentPageName;
     _currentPage = widget.page;
+    AppLaunch.tabShown(widget.initialPage, _currentPageName);
   }
 
   @override
@@ -242,6 +248,7 @@ class _NavBarPageState extends State<NavBarPage> {
             onSelected: (i) => safeSetState(() {
               _currentPage = null;
               _currentPageName = tabs.keys.toList()[i];
+              AppLaunch.tabShown(widget.initialPage, _currentPageName);
             }),
             items: [
               AppNavItem(

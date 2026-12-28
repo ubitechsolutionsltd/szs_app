@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart'
     show ChangeNotifier, Color, Colors, VoidCallback;
 import '/backend/schema/structs/index.dart';
+import '/custom_code/ui/secure_storage_health.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:csv/csv.dart';
 import 'package:synchronized/synchronized.dart';
@@ -22,6 +23,7 @@ class FFAppState extends ChangeNotifier {
 
   Future initializePersistedState() async {
     secureStorage = FlutterSecureStorage();
+    await SecureStorageHealth.repair(secureStorage);
     await _safeInitAsync(() async {
       _isIntro = await secureStorage.getBool('ff_isIntro') ?? _isIntro;
     });

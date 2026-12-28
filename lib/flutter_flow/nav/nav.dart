@@ -8,6 +8,7 @@ import '/backend/schema/structs/index.dart';
 import '/auth/base_auth_user_provider.dart';
 
 import '/main.dart';
+import '/custom_code/ui/app_launch.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 
@@ -74,11 +75,11 @@ class AppStateNotifier extends ChangeNotifier {
 }
 
 // The onboarding carousel is a one-time introduction, not a login screen: once
-// a user has seen it (FFAppState().isIntro, persisted to secure storage),
+// a user has seen it (AppLaunch.introSeen, kept in plain preferences),
 // later cold starts and auth redirects should skip straight past it.
 Widget _landingPage(AppStateNotifier appStateNotifier) {
   if (appStateNotifier.loggedIn) return NavBarPage();
-  if (FFAppState().isIntro) return LoginPageWidget();
+  if (AppLaunch.introSeen) return LoginPageWidget();
   return OnboardingPageWidget();
 }
 
@@ -511,7 +512,7 @@ class FFRoute {
 
           if (requireAuth && !appStateNotifier.loggedIn) {
             appStateNotifier.setRedirectLocationIfUnset(state.uri.toString());
-            return FFAppState().isIntro ? '/loginPage' : '/onboardingPage';
+            return AppLaunch.introSeen ? '/loginPage' : '/onboardingPage';
           }
           return null;
         },

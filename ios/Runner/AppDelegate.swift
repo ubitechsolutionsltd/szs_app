@@ -12,6 +12,7 @@ import Flutter
   ) -> Bool {
     GeneratedPluginRegistrant.register(with: self)
     registerUiSounds()
+    registerAppInfo()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 
@@ -27,6 +28,19 @@ import Flutter
       }
       self?.playUiSound(asset, key: registrar.lookupKey(forAsset: asset))
       result(nil)
+    }
+  }
+
+  /// Installed version, shown in Settings.
+  private func registerAppInfo() {
+    guard let registrar = registrar(forPlugin: "SzsAppInfo") else { return }
+    FlutterMethodChannel(name: "szs/app", binaryMessenger: registrar.messenger()).setMethodCallHandler { call, result in
+      guard call.method == "version" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      let info = Bundle.main.infoDictionary
+      result(["version": info?["CFBundleShortVersionString"], "build": info?["CFBundleVersion"]].compactMapValues { $0 as? String })
     }
   }
 

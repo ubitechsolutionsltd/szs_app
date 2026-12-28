@@ -1,4 +1,9 @@
+import 'dart:async';
+
+import '/backend/api_requests/api_calls.dart';
+import '/backend/schema/structs/index.dart';
 import '/custom_code/ui/app_fx.dart';
+import '/custom_code/ui/app_launch.dart';
 import '/custom_code/ui/app_logo.dart';
 import '/custom_code/ui/app_tokens.dart';
 import '/custom_code/ui/motion.dart';
@@ -31,33 +36,58 @@ class _SplashPageWidgetState extends State<SplashPageWidget> {
     super.initState();
     _model = createModel(context, () => SplashPageModel());
 
-    // On page load action.
-    SchedulerBinding.instance.addPostFrameCallback((_) async {
-      AppFx.welcome();
-      await Future.delayed(
-        Duration(
-          milliseconds: 2200,
-        ),
-      );
-      if (!mounted) return;
-      if (FFAppState().isIntro == true) {
-        if (FFAppState().isLogin == true) {
-          if (FFAppState().isInfo == true) {
-            context.goNamed(HomePageWidget.routeName);
-          } else {
-            context.goNamed(HomePageWidget.routeName);
-          }
-        } else {
-          // Browsing is open to everyone; login is only required for actions
-          // that need an account (bookmarking, following, buying an episode).
-          FFAppState().skipUser = true;
-          context.goNamed(HomePageWidget.routeName);
-        }
-      } else {
-        context.goNamed(OnboardingPageWidget.routeName);
-      }
-    });
+    SchedulerBinding.instance.addPostFrameCallback((_) => _open());
+  }
 
+  /// Every launch plays the animated welcome. The first one then shows the introduction, later ones go back to the
+  /// screen the user was on (prepared while the animation runs).
+  Future<void> _open() async {
+    AppFx.welcome();
+    final welcome = Future.delayed(const Duration(milliseconds: 2200));
+    if (!AppLaunch.introSeen) {
+      await welcome;
+      if (mounted) context.goNamed(OnboardingPageWidget.routeName);
+      return;
+    }
+
+    // Browsing is open to everyone; login is only required for actions that need an account (bookmarking, following,
+    // buying an episode).
+    if (!FFAppState().isLogin) FFAppState().skipUser = true;
+
+    final screens = await Future.wait(
+      AppLaunch.screensToOpen(signedIn: FFAppState().isLogin).map(_refreshStory),
+    );
+    await welcome;
+    if (!mounted) return;
+    final router = GoRouter.of(context);
+    AppLaunch.restoring = true;
+    router.go(screens.first);
+    for (final screen in screens.skip(1)) {
+      unawaited(router.push(screen));
+    }
+    // The page reads the flag while it is first built, which happens in the next frame or two.
+    Future.delayed(const Duration(seconds: 1), () => AppLaunch.restoring = false);
+  }
+
+  /// A saved story carries its episode list, but prices and purchases may have changed since: ask again, and keep the
+  /// saved list when offline or slow.
+  Future<String> _refreshStory(String location) async {
+    final uri = Uri.parse(location);
+    if (uri.path != AppLaunch.storyPath) return location;
+    try {
+      final story = StoryStruct.fromSerializableMap(jsonDecode(uri.queryParameters['story']!));
+      final response = await GeneralGroup.episodesAudioByContentCall
+          .call(contentId: '${story.id}', userId: FFAppState().userid)
+          .timeout(const Duration(seconds: 3));
+      final episodes = getJsonField(response.jsonBody, r'''$.result''');
+      if (!response.succeeded || episodes is! List) return location;
+      return uri.replace(queryParameters: {
+        ...uri.queryParameters,
+        'episodes': jsonEncode(episodes),
+      }).toString();
+    } catch (_) {
+      return location;
+    }
   }
 
   @override

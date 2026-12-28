@@ -1,6 +1,7 @@
 import '/backend/schema/structs/index.dart';
 import '/custom_code/ui/app_components.dart';
 import '/custom_code/ui/app_fx.dart';
+import '/custom_code/ui/app_launch.dart';
 import '/custom_code/ui/app_tokens.dart';
 import '/custom_code/ui/motion.dart';
 import '/custom_code/ui/app_logo.dart';
@@ -37,6 +38,8 @@ class _OnboardingPageWidgetState extends State<OnboardingPageWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => OnboardingPageModel());
+    // Seen once is enough, even if the app is closed before the last slide.
+    AppLaunch.markIntroSeen();
 
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
@@ -126,7 +129,7 @@ class _OnboardingPageWidgetState extends State<OnboardingPageWidget> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(36.0),
                 child: Image.asset(
-                  'assets/images/onboarding_${index + 1}.png',
+                  'assets/images/onboarding_${index + 1}.webp',
                   fit: BoxFit.cover,
                   alignment: Alignment.topCenter,
                   filterQuality: FilterQuality.high,

@@ -31,6 +31,7 @@ class AudioPlayerWidget extends StatefulWidget {
     this.command,
     this.onFinished,
     this.subtitle = '',
+    this.autoStart = true,
   });
 
   final double? width;
@@ -50,6 +51,9 @@ class AudioPlayerWidget extends StatefulWidget {
 
   /// Shown under the title in the players (usually the story's author).
   final String subtitle;
+
+  /// Whether opening the page starts the episode. Choosing another episode afterwards always plays it.
+  final bool autoStart;
 
   @override
   State<AudioPlayerWidget> createState() => _AudioPlayerWidgetState();
@@ -94,7 +98,7 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
         }
       }
     });
-    _startIfNeeded();
+    if (widget.autoStart) _startIfNeeded();
   }
 
   Future<void> _startIfNeeded() async {
@@ -205,7 +209,8 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
                           iconSize: 40,
                           icon: Icon(snap.playing ? Icons.pause_circle_filled_rounded : Icons.play_circle_fill_rounded,
                               color: pal.accent),
-                          onPressed: _service.toggle,
+                          // A page reopened at launch may have nothing loaded yet: start its episode.
+                          onPressed: snap.item == null ? _startIfNeeded : _service.toggle,
                         ),
                   IconButton(
                     icon: Icon(Icons.skip_next_rounded, color: pal.text),
