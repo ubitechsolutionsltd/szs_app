@@ -16,6 +16,7 @@ import 'media_access.dart';
 import 'audio_handler.dart';
 import 'notification_permission.dart';
 import 'player_core.dart';
+import 'stream_proxy.dart';
 
 enum PlayerErrorCode { none, locked, nextLocked, offline, failed, loginRequired }
 
@@ -480,7 +481,12 @@ class PlayerService {
       }
     }
 
-    return AudioSource.uri(Uri.parse(url), headers: MediaAccess.instance.headersFor(url));
+    final headers = MediaAccess.instance.headersFor(url);
+    if (MediaUrlPolicy.isGateUrl(url)) {
+      // Through the local proxy, or seeking would start the episode over (see stream_proxy.dart).
+      return AudioSource.uri(await StreamProxy.instance.register(Uri.parse(url), headers: headers));
+    }
+    return AudioSource.uri(Uri.parse(url), headers: headers);
   }
 
   void _onPlayerState(PlayerState state) {
