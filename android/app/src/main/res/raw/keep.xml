@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The notification icon is looked up by name at run time, so resource shrinking must not remove it. -->
+<!-- The notification icon and the player's notification buttons (audio_service) are looked up by name at run time, so
+     resource shrinking must not remove them. Without the buttons Android shows no playback controls at all. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/ic_stat_szs,@mipmap/ic_launcher,@mipmap/launcher_icon"
+    tools:keep="@drawable/ic_stat_szs,@drawable/audio_service_*,@mipmap/ic_launcher,@mipmap/launcher_icon"
     tools:shrinkMode="strict" />
